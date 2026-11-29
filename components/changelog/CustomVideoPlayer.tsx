@@ -114,6 +114,7 @@ export default function CustomVideoPlayer({ src, poster, className = '' }: Custo
         ref={videoRef}
         src={src}
         poster={poster}
+        preload="metadata"
         onTimeUpdate={handleTimeUpdate}
         onLoadedMetadata={handleLoadedMetadata}
         onEnded={() => setIsPlaying(false)}
