@@ -10,6 +10,7 @@
  * commercial license from Forke Inc. is strictly prohibited.
  */
 
+import { posterFor } from '@/lib/media'
 import React, { useState, useEffect } from 'react'
 import { Maximize2, X } from 'lucide-react'
 
@@ -49,6 +50,8 @@ export default function ImageLightbox({ src, alt, className = '' }: ImageLightbo
         {isVideo ? (
           <video 
             src={src} 
+            poster={posterFor(src)}
+            preload="metadata"
             className="w-full h-auto max-h-[460px] object-cover" 
             muted 
             playsInline 
@@ -93,6 +96,7 @@ export default function ImageLightbox({ src, alt, className = '' }: ImageLightbo
               {isVideo ? (
                 <video 
                   src={src} 
+                  poster={posterFor(src)}
                   controls 
                   autoPlay 
                   className="w-auto h-auto max-w-full max-h-[85vh] object-contain rounded-xl border border-white/15 shadow-[0_25px_70px_rgba(0,0,0,0.9)] block" 

@@ -14,6 +14,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { ChevronLeft, ChevronRight, Link2 } from 'lucide-react'
 import ImageLightbox from '@/components/changelog/ImageLightbox'
 import CustomVideoPlayer from '@/components/changelog/CustomVideoPlayer'
+import { posterFor } from '@/lib/media'
 import { Section, cn } from '@/components/landing/primitives'
 import type { ChangelogItem } from '@/lib/actions/changelog-actions'
 
@@ -76,7 +77,7 @@ function Entry({ item }: { item: ChangelogItem }) {
       )}
       {item.mediaType === 'video' && item.mediaUrl && (
         <div className="mt-6">
-          <CustomVideoPlayer src={item.mediaUrl} />
+          <CustomVideoPlayer src={item.mediaUrl} poster={posterFor(item.mediaUrl)} />
         </div>
       )}
 
