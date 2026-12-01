@@ -13,7 +13,8 @@ import LegalPage, { Columns, List } from '@/components/legal/LegalPage'
 
 export const metadata: Metadata = {
   title: 'Privacy Policy',
-  description: 'Read the Forke Privacy Policy to understand how we collect, use, and protect your data.',
+  description:
+    'Read the Forke Privacy Policy to understand how we collect, use, and protect your data across Forke and Forke Mail.',
   alternates: { canonical: '/privacy' },
 }
 
@@ -28,8 +29,8 @@ export default function PrivacyPage() {
       intro={
         <p>
           At Forke, your privacy matters. This policy explains how we collect, use, store and protect your information
-          when you use the Forke platform, in line with India&rsquo;s Digital Personal Data Protection (DPDP) Act, 2023
-          and modern data privacy practice.
+          when you use Forke (forke.space) and Forke Mail (mail.forke.space), in line with India&rsquo;s Digital
+          Personal Data Protection (DPDP) Act, 2023 and modern data privacy practice.
         </p>
       }
       sections={[
@@ -38,10 +39,10 @@ export default function PrivacyPage() {
           title: 'Introduction & consent',
           body: (
             <p>
-              Forke operates a developer micro-task and bounty platform that connects independent developers with
-              technical projects. By registering an account, linking third-party authentication services, or interacting
-              with our platform, you explicitly consent to the collection, processing and storage of your personal data
-              as outlined in this policy.
+              Forke operates a developer micro-task marketplace (forke.space) and the Forke Mail email delivery platform
+              (mail.forke.space). By registering an account, creating a Forke Mail workspace, linking third-party
+              authentication services, or interacting with our platform, you explicitly consent to the collection,
+              processing and storage of your personal data as outlined in this policy.
             </p>
           ),
         },
@@ -52,13 +53,13 @@ export default function PrivacyPage() {
             <Columns
               cols={[
                 {
-                  title: 'Personal data',
+                  title: 'Personal & workspace data',
                   items: [
-                    'Full name and username',
-                    'Email address (via OAuth providers)',
-                    'GitHub profile information and repository list',
-                    'Payout details (UPI ID / VPA, bank account details)',
-                    'Profile avatar image and bio',
+                    'Full name, username and email address',
+                    'GitHub profile information (for Forke marketplace accounts)',
+                    'Billing region, GSTIN (optional) and Razorpay customer/subscription identifiers',
+                    'Payout details (UPI ID / VPA, bank account details) for task contributors',
+                    'Forke Mail workspace data: verified domains, API key prefixes/hashes, templates, contacts and message metadata',
                   ],
                 },
                 {
@@ -67,7 +68,7 @@ export default function PrivacyPage() {
                     'Browser type and operating system',
                     'A one-way hashed IP address and general location, kept on sign-in and sign-up for security and fraud prevention only (we do not store your raw IP), purged after 90 days',
                     'Pages visited, time spent and navigation paths',
-                    'Click interactions, transaction logs and claim history',
+                    'Email delivery events (queued, delivered, opens, clicks, bounces, complaints) and webhook delivery logs',
                     'Referral source: marketing channel, campaign tags (UTM) and referring website at signup',
                   ],
                 },
@@ -95,8 +96,13 @@ export default function PrivacyPage() {
                     and transaction history on our cloud-hosted database infrastructure.
                   </>,
                   <>
-                    <strong>Payments & settlements (Razorpay):</strong> processes bounty deposits, payouts and UPI
-                    settlements. We never store full card numbers or banking secrets on our servers.
+                    <strong>Payments & settlements (Razorpay):</strong> processes bounty deposits, payouts, UPI
+                    settlements, and Forke Mail SaaS subscriptions, GST billing, and overage charges. We never store full
+                    card numbers or banking secrets on our servers.
+                  </>,
+                  <>
+                    <strong>Email delivery infrastructure (Amazon SES &amp; OCI Email Delivery):</strong> routes
+                    transactional and broadcast emails sent via Forke Mail and delivers bounce/complaint feedback.
                   </>,
                   <>
                     <strong>Analytics (Google Analytics 4):</strong> helps us understand aggregate traffic, page views and
@@ -130,10 +136,12 @@ export default function PrivacyPage() {
           title: 'Data retention',
           body: (
             <p>
-              We keep your personal information for as long as your account is active. If you delete your account, we
-              erase or anonymise your personal data within 30 days, except where the law requires us to keep certain
-              records (such as tax invoices, payment settlement audits or dispute history) for up to 5 years under
-              applicable Indian fiscal regulations.
+              We keep your personal information for as long as your account is active. On Forke Mail, delivery and
+              webhook event logs are retained according to your plan (30 days on Free and Starter, 60 days on Pro, and
+              90 days on Scale and Enterprise). If you delete your account or workspace, we erase or anonymise your
+              personal data within 30 days, except where the law requires us to keep certain records (such as tax
+              invoices, GST records, payment settlement audits or dispute history) for up to 5 years under applicable
+              Indian fiscal regulations.
             </p>
           ),
         },

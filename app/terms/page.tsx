@@ -14,7 +14,7 @@ import LegalPage, { Clause, List, Note } from '@/components/legal/LegalPage'
 export const metadata: Metadata = {
   title: 'Terms of Service',
   description:
-    'Read the Terms of Service for using the Forke platform. Understand our rules for task posting, completion, and community conduct.',
+    'Read the Terms of Service for using Forke and Forke Mail, including task bounties, SaaS email subscriptions, billing, and acceptable use.',
   alternates: { canonical: '/terms' },
 }
 
@@ -29,12 +29,13 @@ export default function TermsPage() {
       intro={
         <>
           <p>
-            Welcome to Forke. Forke is a developer-focused micro-task marketplace where users can post tasks, complete
-            bounties, collaborate on software work, and earn rewards or payments.
+            Welcome to Forke. Forke operates both a developer-focused micro-task marketplace (forke.space) and{' '}
+            <strong>Forke Mail</strong> (mail.forke.space), a cloud email platform for transactional email, broadcasts,
+            templates, workflows, and webhooks.
           </p>
           <p className="mt-3 text-[15px] text-white/40">
-            By accessing or using Forke, you agree to these Terms of Service. If you do not agree with these Terms, please
-            do not use the platform.
+            By accessing or using Forke or Forke Mail, you agree to these Terms of Service. If you do not agree with
+            these Terms, please do not use our services.
           </p>
         </>
       }
@@ -65,11 +66,11 @@ export default function TermsPage() {
           title: 'What Forke is',
           body: (
             <>
-              <p>Forke is a marketplace platform that facilitates connections between:</p>
+              <p>Forke provides two core services:</p>
               <List
                 items={[
-                  'Developers (Contributors) looking to build experience and earn through technical micro-tasks or bounties.',
-                  'Individuals or organizations (Task Posters) seeking to hire independent talent for software development, debugging, design, or documentation tasks.',
+                  'Forke Marketplace (forke.space): connects Developers (Contributors) looking to build experience and earn through technical micro-tasks with individuals or organizations (Task Posters).',
+                  'Forke Mail (mail.forke.space): a self-serve SaaS platform providing REST Email API, SMTP relay, audience broadcasts, templates, automated workflows, and delivery webhooks.',
                 ]}
               />
               <Note label="Independent contractors">
@@ -138,6 +139,32 @@ export default function TermsPage() {
                 deliverable. Forke may deduct a platform fee or transaction commission, which will be disclosed prior to
                 payment. Contributors are solely responsible for paying any applicable direct or indirect taxes (including
                 GST/income tax) on their earnings.
+              </Clause>
+            </div>
+          ),
+        },
+        {
+          id: 'forke-mail',
+          title: 'Forke Mail subscriptions, billing & acceptable use',
+          body: (
+            <div className="space-y-5">
+              <Clause n="6.1" title="Plans, 14-day Pro trial & renewals">
+                Forke Mail offers Free, Starter, Pro, Scale, and custom Enterprise plans on monthly or yearly billing
+                cycles via Razorpay. New workspaces receive a 14-day Pro trial; if you do not subscribe before the trial
+                ends, your workspace automatically moves to the Free plan (3,000 emails/month, 100/day) and keeps
+                working.
+              </Clause>
+              <Clause n="6.2" title="Metered overages, Dedicated IP & GST">
+                Paid plans (Starter, Pro, Scale) continue sending past their monthly allowance at $0.70 per 1,000 extra
+                emails (or ₹70 per 1,000 extra emails in India), billed at the end of the billing period. Scale
+                workspaces may add a Dedicated IP ($30/month or ₹3,000/month). Customers in India are billed in INR with
+                18% GST shown separately; international customers are billed in USD exclusive of local taxes.
+              </Clause>
+              <Clause n="6.3" title="Anti-spam & sender reputation">
+                You may only send emails to recipients who have consented to receive them and from domains you own or
+                are authorized to use. Unsolicited bulk email (spam), phishing, purchased lists, malware, or deceptive
+                headers are strictly prohibited. Forke Mail automatically enforces bounce and complaint thresholds and may
+                pause workspace sending or terminate abusive accounts to protect shared deliverability.
               </Clause>
             </div>
           ),
