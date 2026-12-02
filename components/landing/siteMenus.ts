@@ -16,7 +16,9 @@
  * `desc` is the one-line hint the navbar shows under a link (the footer shows just the label). `soon` marks something not
  * launched yet: it shows the shiny Soon tag and is not a link (its href stays empty).
  */
-export type SiteLink = { label: string; href: string; desc?: string; soon?: boolean }
+export type SiteLink = { label: string; href: string; desc?: string; soon?: boolean; badge?: string }
+
+export const FORKE_MAIL_EARLY_ACCESS = 'https://mail.forke.space/login/?access=1'
 /** `bento` names the coded panel the navbar shows beside the links. */
 export type SiteMenu = { title: string; links: SiteLink[]; bento?: 'mail' | 'builtFor' | 'blogs' | 'contact' }
 
@@ -27,7 +29,7 @@ export const SITE_MENUS: SiteMenu[] = [
       { label: "What's Forke", href: '/whats-forke', desc: 'How the marketplace works, end to end' },
       { label: 'Levels', href: '/levels', desc: 'Apprentice to Architect, and the perks' },
       { label: 'Contact', href: '/contact' },
-      { label: 'Forke Mail', href: '', desc: 'Email API for developers', soon: true },
+      { label: 'Forke Mail', href: FORKE_MAIL_EARLY_ACCESS, desc: 'Email API for developers', badge: 'Early access' },
     ],
   },
   {

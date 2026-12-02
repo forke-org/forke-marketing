@@ -17,7 +17,7 @@ import MailVideo from './MailVideo'
 import { dither } from './dither'
 import { cn } from './primitives'
 import { formatBlogDate } from '@/components/blog/BlogCard'
-import type { SiteLink } from './siteMenus'
+import { FORKE_MAIL_EARLY_ACCESS, type SiteLink } from './siteMenus'
 
 /**
  * The right-hand side of each navbar menu: small coded UIs, no screenshots. Every bento fills the panel's fixed
@@ -29,10 +29,10 @@ const eyebrow = 'font-mono text-[10.5px] uppercase tracking-[0.14em] text-white/
 const FOCUS = 'outline-none focus-visible:ring-2 focus-visible:ring-accent/60'
 
 /** The shiny "Soon" tag: a soft orange pill with a light sweep passing over it every few seconds. */
-export function SoonBadge() {
+export function SoonBadge({ label = 'Soon' }: { label?: string }) {
   return (
     <span className="relative inline-flex h-[18px] shrink-0 items-center overflow-hidden rounded-full border border-accent/40 bg-accent/[0.12] px-1.5 text-[9.5px] font-semibold uppercase tracking-[0.1em] text-accent-text">
-      Soon
+      {label}
       <span
         aria-hidden
         className="pointer-events-none absolute inset-y-0 left-0 w-1/2 -translate-x-full animate-[badge-shine_3.2s_ease-in-out_infinite] bg-gradient-to-r from-transparent via-white/55 to-transparent"
@@ -60,7 +60,7 @@ export function ForkeMailPromo({ active }: { active: boolean }) {
             </span>
             <span className="text-white/50">mail</span>
           </span>
-          <SoonBadge />
+          <SoonBadge label="Early access" />
         </div>
         <p className="mt-3 text-[16px] font-medium leading-snug tracking-[-0.02em] text-white">
           Email for developers.
@@ -73,9 +73,14 @@ export function ForkeMailPromo({ active }: { active: boolean }) {
             </li>
           ))}
         </ul>
-        <span className="mt-auto inline-flex h-8 items-center gap-2 self-start rounded-lg border border-white/[0.08] bg-white/[0.04] px-3 text-[12px] text-white/60">
-          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent" /> Launching soon
-        </span>
+        <a
+          href={FORKE_MAIL_EARLY_ACCESS}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-auto inline-flex h-8 items-center gap-2 self-start rounded-lg border border-white/[0.08] bg-white/[0.04] px-3 text-[12px] text-white/70 transition-colors hover:border-accent/40 hover:text-white"
+        >
+          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent" /> Request early access
+        </a>
       </div>
       <div className={cn(tile, 'col-span-8')}>
         <MailVideo active={active} />

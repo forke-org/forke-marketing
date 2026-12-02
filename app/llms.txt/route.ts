@@ -35,7 +35,7 @@ Forke connects startups and repository owners with independent developers for sc
 
 ### Core Value Proposition:
 - **No Resumes**: Your merged GitHub pull requests build a real, verifiable public engineering portfolio.
-- **No Interviews**: Developer tiers (Level 1 to Level 10) and XP are earned through shipped code, not claimed on a CV.
+- **No Interviews**: Developer levels (Level 1 to Level 25, in 5 tiers) and XP are earned through shipped code, not claimed on a CV.
 - **No Proposals**: Claim open tasks directly without endless cover letters or price negotiations.
 - **Upfront Escrow Protection**: Bounties are deposited before work begins, ensuring guaranteed compensation for approved code.
 - **India-First Startup Focus**: Native ₹ INR pricing, instant UPI settlement, and community-driven open-source growth.
@@ -44,11 +44,16 @@ Forke connects startups and repository owners with independent developers for sc
 
 - [Home](https://www.forke.space/) - Platform overview, active bounty feed, and developer onboarding.
 - [What is Forke?](https://www.forke.space/whats-forke) - Detailed product story, comparison with traditional platforms, and core mechanics.
-- [Developer Levels](https://www.forke.space/levels) - Complete 10-tier developer progression ladder, XP milestones, and perks.
+- [Developer Levels](https://www.forke.space/levels) - All 25 developer levels in 5 tiers, XP milestones, and perks.
 - [Engineering Documentation](https://www.forke.space/docs) - Technical guides, repo linking, task lifecycle, and submission requirements.
 - [Changelog](https://www.forke.space/changelog) - Chronological log of product updates, feature enhancements, and platform releases.
 - [Engineering Blog](https://www.forke.space/blogs) - Systems engineering deep-dives, developer culture, Git workflows, and AI coding insights.
 - [Forke Mail docs](https://www.forke.space/docs/forke-mail) - Email API, MCP server and CLI: connect Claude, ChatGPT or Cursor at https://mail.forke.space/mcp ([agent guide](https://mail.forke.space/llms.txt)).
+- [Forke Mail pricing](https://mail.forke.space/pricing/) - Hobby (free, 3,000 emails/month), Indie ($7 or ₹700 + GST, 20,000), Team ($15 or ₹1,500 + GST, 60,000), Business ($75 or ₹7,500 + GST, 200,000), Enterprise (custom). One allowance covers transactional email and broadcasts; extra emails $0.70 (₹70 + GST) per 1,000 up to twice the allowance; yearly billing gives 2 months free; 14-day Team trial; paid through Razorpay.
+- [Forke Mail early access](https://mail.forke.space/login/?access=1) - Request access to Forke Mail.
+- [Terms of Service](https://www.forke.space/terms) - Terms for Forke and Forke Mail, including subscriptions, renewals, extra emails, price changes and acceptable use.
+- [Refund Policy](https://www.forke.space/refund) - Cancellation, refunds, plan changes and failed payments for Forke Mail, plus Forke bounty refunds.
+- [Privacy Policy](https://www.forke.space/privacy) - How Forke and Forke Mail handle personal data.
 - [Status](https://status.forke.space/) - Live status and 90-day uptime for forke.space, the dashboard, the API and Forke Mail, with incident history ([llms.txt](https://status.forke.space/llms.txt), [status.json](https://status.forke.space/status.json)).
 - [Full Documentation for LLMs](https://www.forke.space/llms-full.txt) - Comprehensive single-file text documentation for deep-context AI models.
 

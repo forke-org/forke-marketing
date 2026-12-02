@@ -39,10 +39,10 @@ const SOCIALS: { label: string; href: string; icon: React.ReactNode }[] = [
 ]
 
 // the same four menus as the navbar
-const COLUMNS: { title: string; links: (FooterLink & { soon?: boolean })[] }[] = SITE_MENUS
+const COLUMNS: { title: string; links: (FooterLink & { soon?: boolean; badge?: string })[] }[] = SITE_MENUS
 
 
-function FooterAnchor({ link }: { link: FooterLink & { soon?: boolean } }) {
+function FooterAnchor({ link }: { link: FooterLink & { soon?: boolean; badge?: string } }) {
   if (link.soon) {
     return (
       <span className="inline-flex items-center gap-2 text-sm text-ink/85">
@@ -56,7 +56,8 @@ function FooterAnchor({ link }: { link: FooterLink & { soon?: boolean } }) {
     <>
       {link.icon && <span className="text-white/40 transition-colors group-hover:text-accent">{link.icon}</span>}
       {link.label}
-      {!link.icon && isExternal(link.href) && <ArrowUpRight className="h-3.5 w-3.5 text-white/35" />}
+      {link.badge ? <SoonBadge label={link.badge} /> : null}
+      {!link.icon && !link.badge && isExternal(link.href) && <ArrowUpRight className="h-3.5 w-3.5 text-white/35" />}
     </>
   )
   if (isExternal(link.href)) {

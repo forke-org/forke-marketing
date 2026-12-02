@@ -154,7 +154,7 @@ function MenuLinks({ menu, onPick, onHover }: { menu: SiteMenu; onPick: () => vo
                 <span className="min-w-0">
                   <span className="flex items-center gap-2 text-[14.5px] leading-5 text-white/85 transition-colors group-hover:text-white">
                     {l.label}
-                    {l.soon && <SoonBadge />}
+                    {(l.soon || l.badge) && <SoonBadge label={l.badge} />}
                   </span>
                   {l.desc && <span className="mt-0.5 block truncate text-[12.5px] leading-4 text-white/40 transition-colors group-hover:text-white/55">{l.desc}</span>}
                 </span>

@@ -24,6 +24,7 @@ import { SECTIONS, type Article } from '../docs/content'
 
 export const metadata: Metadata = {
   title: { absolute: 'Docs card icon set comparisons' },
+  robots: { index: false, follow: false },
 }
 
 type IconComp = React.ComponentType<{ className?: string; size?: number | string; weight?: string }>

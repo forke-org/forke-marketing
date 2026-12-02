@@ -61,11 +61,25 @@ Forke eliminates traditional freelancing friction: no bidding wars, no hourly tr
 
 ## 2. Developer Progression & Levels
 
-Developers climb through a 10-tier progression ladder based on approved submissions, code quality, and consistency:
-- **Level 1 (Novice)**: Access to starter bounties, documentation fixes, and minor bug reports.
-- **Level 2-4 (Intermediate)**: Component development, unit testing, performance optimizations, and API integrations.
-- **Level 5-7 (Advanced)**: Complex features, architectural refactoring, security audits, and multi-repo integrations.
-- **Level 8-10 (Elite)**: High-value bounties, priority task claiming, architecture design tasks, and advisory roles.
+Developers climb 25 levels in 5 tiers by earning XP from approved submissions, code quality and consistency. A task only appears in a developer's feed when they pass all three gates: level, skill tier and trust score. Every level, its XP threshold and its unlocks are listed at https://www.forke.space/levels.
+
+### Forke Mail plans
+
+Forke Mail (https://mail.forke.space) is Forke's email platform: transactional email API, SMTP, broadcasts, templates, workflows, webhooks, a CLI and an MCP server. One monthly allowance covers transactional email and broadcasts.
+
+| Plan | Price per month | Emails per month | Contacts | Domains | Webhooks | Data kept |
+| --- | --- | --- | --- | --- | --- | --- |
+| Hobby | Free | 3,000 (100 a day) | 1,000 | 3 | 1 | 30 days |
+| Indie | $7 or ₹700 + GST | 20,000 | 5,000 | 5 | 3 | 30 days |
+| Team | $15 or ₹1,500 + GST | 60,000 | 15,000 | 20 | 10 | 60 days |
+| Business | $75 or ₹7,500 + GST | 200,000 | 75,000 | 1,000 | 20 | 90 days |
+| Enterprise | Custom | Custom | Custom | Custom | Custom | Custom |
+
+- Extra emails on paid plans: $0.70 (₹70 + GST) per 1,000, up to twice the allowance each month, billed with the next renewal.
+- Yearly billing: 2 months free. New workspaces get a 14-day Team trial, then move to Hobby unless they subscribe.
+- Dedicated IP add-on for Business: $30 (₹3,000 + GST) a month.
+- Payments through Razorpay (card or UPI); India is billed in INR with 18% GST, other countries in USD.
+- Cancel anytime; the plan runs to the end of the paid period. Policies: https://www.forke.space/terms, https://www.forke.space/refund, https://www.forke.space/privacy.
 
 ---
 

@@ -133,7 +133,7 @@ function LinkRow({ l, onPick, big = false }: { l: SiteLink; onPick: () => void; 
       <span className="min-w-0">
         <span className={cn('flex items-center gap-2 text-white/90', big ? 'text-[16px]' : 'text-[15px]')}>
           {l.label}
-          {l.soon && <SoonBadge />}
+          {(l.soon || l.badge) && <SoonBadge label={l.badge} />}
         </span>
         {l.desc && <span className="mt-0.5 block truncate text-[12.5px] text-white/40">{l.desc}</span>}
       </span>
