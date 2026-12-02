@@ -154,12 +154,13 @@ export default function TermsPage() {
                 14-day Team trial; if you do not subscribe before the trial ends, your workspace automatically moves to
                 the Hobby plan (3,000 emails/month, 100/day) and keeps working.
               </Clause>
-              <Clause n="6.2" title="Metered overages, Dedicated IP & GST">
+              <Clause n="6.2" title="Extra emails, Dedicated IP & taxes">
                 Paid plans (Indie, Team, Business) keep sending past their monthly allowance, up to twice that allowance
-                in a calendar month, at $0.70 per 1,000 extra emails (or ₹70 + GST per 1,000 in India), billed with the
+                in a calendar month, at $0.70 per 1,000 extra emails (or ₹70 per 1,000 in India), billed with the
                 next renewal. At that limit sending pauses until the next calendar month or until you upgrade. Business
-                workspaces may add a Dedicated IP ($30/month or ₹3,000/month + GST). Customers in India are billed in INR with
-                18% GST shown separately; international customers are billed in USD exclusive of local taxes.
+                workspaces may add a Dedicated IP ($30/month or ₹3,000/month). Customers in India are billed in INR and
+                international customers in USD. Forke is not currently registered for GST, so no GST is charged; if that
+                changes, we will give 30 days' notice before GST is added to existing subscriptions.
               </Clause>
               <Clause n="6.3" title="Anti-spam & sender reputation">
                 You may only send emails to recipients who have consented to receive them and from domains you own or

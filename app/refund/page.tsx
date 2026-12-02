@@ -50,7 +50,7 @@ export default function RefundPage() {
                 not be charged again after cancelling.
               </Clause>
               <Clause n="1.3" title="Subscription & overage refunds">
-                Subscription fees (monthly and yearly) and extra emails already sent ($0.70, or ₹70 + 18% GST in India,
+                Subscription fees (monthly and yearly) and extra emails already sent ($0.70, or ₹70 in India,
                 per 1,000 extra emails) are generally non-refundable once the billing period has started or emails have been
                 sent. However, if you experience a duplicate charge, unauthorized transaction, or billing error, write
                 to <strong>support@forke.space</strong> within 7 days and we will issue a full refund for the erroneous
