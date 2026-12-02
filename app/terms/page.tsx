@@ -155,9 +155,10 @@ export default function TermsPage() {
                 the Hobby plan (3,000 emails/month, 100/day) and keeps working.
               </Clause>
               <Clause n="6.2" title="Extra emails, Dedicated IP & taxes">
-                Paid plans (Indie, Team, Business) keep sending past their monthly allowance, up to twice that allowance
-                in a calendar month, at $0.70 per 1,000 extra emails (or ₹70 per 1,000 in India), billed with the
-                next renewal. At that limit sending pauses until the next calendar month or until you upgrade. Business
+                Active Indie, Team and Business subscribers can prepay for extra emails in blocks of 1,000 at $0.70
+                per block (₹70 in India). Purchases are capped at 20% of the included monthly allowance per UTC
+                calendar month. Extras expire at the monthly reset and require an active paid plan. Sending pauses
+                when the available allowance is used up. Business
                 workspaces may add a Dedicated IP ($30/month or ₹3,000/month). Customers in India are billed in INR and
                 international customers in USD. Forke is not currently registered for GST, so no GST is charged; if that
                 changes, we will give 30 days' notice before GST is added to existing subscriptions.

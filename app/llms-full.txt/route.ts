@@ -75,7 +75,7 @@ Forke Mail (https://mail.forke.space) is Forke's email platform: transactional e
 | Business | $75 or ₹7,500 | 200,000 | 75,000 | 1,000 | 20 | 90 days |
 | Enterprise | Custom | Custom | Custom | Custom | Custom | Custom |
 
-- Extra emails on paid plans: $0.70 (₹70) per 1,000, up to twice the allowance each month, billed with the next renewal.
+- Extra emails on paid plans: $0.70 (₹70) per 1,000, prepaid, up to 20% above the included allowance per UTC calendar month, with no rollover.
 - Yearly billing: 2 months free. New workspaces get a 14-day Team trial, then move to Hobby unless they subscribe.
 - Dedicated IP add-on for Business: $30 (₹3,000) a month.
 - Payments through Razorpay (card or UPI); India is billed in INR, other countries in USD.
