@@ -70,15 +70,15 @@ Forke Mail (https://mail.forke.space) is Forke's email platform: transactional e
 | Plan | Price per month | Emails per month | Contacts | Domains | Webhooks | Data kept |
 | --- | --- | --- | --- | --- | --- | --- |
 | Hobby | Free | 3,000 (100 a day) | 1,000 | 3 | 1 | 30 days |
-| Indie | $7 or ₹700 + GST | 20,000 | 5,000 | 5 | 3 | 30 days |
-| Team | $15 or ₹1,500 + GST | 60,000 | 15,000 | 20 | 10 | 60 days |
-| Business | $75 or ₹7,500 + GST | 200,000 | 75,000 | 1,000 | 20 | 90 days |
+| Indie | $7 or ₹700 | 20,000 | 5,000 | 5 | 3 | 30 days |
+| Team | $15 or ₹1,500 | 60,000 | 15,000 | 20 | 10 | 60 days |
+| Business | $75 or ₹7,500 | 200,000 | 75,000 | 1,000 | 20 | 90 days |
 | Enterprise | Custom | Custom | Custom | Custom | Custom | Custom |
 
-- Extra emails on paid plans: $0.70 (₹70 + GST) per 1,000, up to twice the allowance each month, billed with the next renewal.
+- Extra emails on paid plans: $0.70 (₹70) per 1,000, up to twice the allowance each month, billed with the next renewal.
 - Yearly billing: 2 months free. New workspaces get a 14-day Team trial, then move to Hobby unless they subscribe.
-- Dedicated IP add-on for Business: $30 (₹3,000 + GST) a month.
-- Payments through Razorpay (card or UPI); India is billed in INR with 18% GST, other countries in USD.
+- Dedicated IP add-on for Business: $30 (₹3,000) a month.
+- Payments through Razorpay (card or UPI); India is billed in INR, other countries in USD.
 - Cancel anytime; the plan runs to the end of the paid period. Policies: https://www.forke.space/terms, https://www.forke.space/refund, https://www.forke.space/privacy.
 
 ---

@@ -97,7 +97,7 @@ export default function PrivacyPage() {
                   </>,
                   <>
                     <strong>Payments & settlements (Razorpay):</strong> processes bounty deposits, payouts, UPI
-                    settlements, and Forke Mail SaaS subscriptions, GST billing, and overage charges. We never store full
+                    settlements, and Forke Mail subscriptions and extra-email charges. We never store full
                     card numbers or banking secrets on our servers.
                   </>,
                   <>
