@@ -39,21 +39,33 @@ export default function RefundPage() {
           title: 'Forke Mail subscriptions & cancellations',
           body: (
             <div className="space-y-5">
-              <Clause n="1.1" title="14-day Pro trial">
-                New Forke Mail workspaces receive a 14-day Pro trial with no payment required upfront. If you do not
-                upgrade before the trial ends, your workspace moves to the Free plan with zero charges.
+              <Clause n="1.1" title="14-day Team trial">
+                New Forke Mail workspaces receive a 14-day Team trial with no payment required upfront. If you do not
+                upgrade before the trial ends, your workspace moves to the Hobby plan with zero charges.
               </Clause>
               <Clause n="1.2" title="Cancelling a paid plan">
-                You may cancel your Starter, Pro, Scale, or Dedicated IP subscription at any time from{' '}
+                You may cancel your Indie, Team, Business, or Dedicated IP subscription at any time from{' '}
                 <strong>Settings &rarr; Billing</strong>. Your paid plan and allowances remain active until the end of
-                your current monthly or yearly billing cycle, after which your workspace reverts to the Free plan.
+                your current monthly or yearly billing cycle, after which your workspace reverts to the Hobby plan. You will
+                not be charged again after cancelling.
               </Clause>
               <Clause n="1.3" title="Subscription & overage refunds">
-                Subscription fees (monthly and yearly) and consumed metered email overages ($0.70 or ₹70 + 18% GST per
-                1,000 extra emails) are generally non-refundable once the billing period has started or emails have been
+                Subscription fees (monthly and yearly) and extra emails already sent ($0.70, or ₹70 + 18% GST in India,
+                per 1,000 extra emails) are generally non-refundable once the billing period has started or emails have been
                 sent. However, if you experience a duplicate charge, unauthorized transaction, or billing error, write
                 to <strong>support@forke.space</strong> within 7 days and we will issue a full refund for the erroneous
                 charge.
+              </Clause>
+              <Clause n="1.4" title="Changing plans">
+                Upgrading takes effect immediately and starts a new billing period on the new plan. Time left on your
+                previous plan is not prorated automatically; if you upgrade part-way through a paid period, write to{' '}
+                <strong>support@forke.space</strong> within 7 days and we will review a credit for the unused time.
+                Moving to a smaller plan works by cancelling and subscribing again once the current period ends.
+              </Clause>
+              <Clause n="1.5" title="Failed payments">
+                If a renewal payment fails, Razorpay retries it automatically over the following days and we email the
+                project owner. If every retry fails, the workspace moves to the Hobby plan; no data is deleted and you can
+                subscribe again at any time.
               </Clause>
             </div>
           ),

@@ -32,6 +32,8 @@ export default function robots(): MetadataRoute.Robots {
     '/support',
     '/profile',
     '/notifications',
+    '/doc-designs',
+    '/docs-demo',
   ]
 
   return {

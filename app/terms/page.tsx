@@ -148,16 +148,17 @@ export default function TermsPage() {
           title: 'Forke Mail subscriptions, billing & acceptable use',
           body: (
             <div className="space-y-5">
-              <Clause n="6.1" title="Plans, 14-day Pro trial & renewals">
-                Forke Mail offers Free, Starter, Pro, Scale, and custom Enterprise plans on monthly or yearly billing
-                cycles via Razorpay. New workspaces receive a 14-day Pro trial; if you do not subscribe before the trial
-                ends, your workspace automatically moves to the Free plan (3,000 emails/month, 100/day) and keeps
-                working.
+              <Clause n="6.1" title="Plans, 14-day Team trial & renewals">
+                Forke Mail offers Hobby (free), Indie, Team, Business, and custom Enterprise plans on monthly or yearly
+                billing cycles via Razorpay. Subscriptions renew automatically until cancelled. New workspaces receive a
+                14-day Team trial; if you do not subscribe before the trial ends, your workspace automatically moves to
+                the Hobby plan (3,000 emails/month, 100/day) and keeps working.
               </Clause>
               <Clause n="6.2" title="Metered overages, Dedicated IP & GST">
-                Paid plans (Starter, Pro, Scale) continue sending past their monthly allowance at $0.70 per 1,000 extra
-                emails (or ₹70 per 1,000 extra emails in India), billed at the end of the billing period. Scale
-                workspaces may add a Dedicated IP ($30/month or ₹3,000/month). Customers in India are billed in INR with
+                Paid plans (Indie, Team, Business) keep sending past their monthly allowance, up to twice that allowance
+                in a calendar month, at $0.70 per 1,000 extra emails (or ₹70 + GST per 1,000 in India), billed with the
+                next renewal. At that limit sending pauses until the next calendar month or until you upgrade. Business
+                workspaces may add a Dedicated IP ($30/month or ₹3,000/month + GST). Customers in India are billed in INR with
                 18% GST shown separately; international customers are billed in USD exclusive of local taxes.
               </Clause>
               <Clause n="6.3" title="Anti-spam & sender reputation">
@@ -165,6 +166,12 @@ export default function TermsPage() {
                 are authorized to use. Unsolicited bulk email (spam), phishing, purchased lists, malware, or deceptive
                 headers are strictly prohibited. Forke Mail automatically enforces bounce and complaint thresholds and may
                 pause workspace sending or terminate abusive accounts to protect shared deliverability.
+              </Clause>
+              <Clause n="6.4" title="Price changes">
+                We may change plan prices or limits. We will email workspace owners at least 30 days before a change
+                applies to an existing subscription, and the new price takes effect from your next renewal after that
+                notice. Billing emails (receipts, failed payments, plan changes) are part of the service and cannot be
+                unsubscribed from while you hold a paid plan.
               </Clause>
             </div>
           ),
