@@ -69,6 +69,7 @@ export interface BotDetectionResult {
 }
 
 const SEARCH_ENGINE_PATTERNS: Record<string, RegExp> = {
+  MJ12bot: /\bMJ12bot\b/i,
   Googlebot: /googlebot|adsbot|mediapartners-google/i,
   Bingbot: /bingbot|bingpreview|msnbot/i,
   Baiduspider: /baiduspider/i,

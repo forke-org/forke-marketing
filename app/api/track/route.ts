@@ -8,29 +8,22 @@
  * commercial license from Forke Inc. is strictly prohibited.
  */
 
+import { getAnalyticsConsent } from '@/lib/utils/analytics-consent'
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
-import { eq, and, gt, sql } from 'drizzle-orm'
+import { eq, and, gt, desc, sql } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { pageVisits, users } from '@/lib/db/schema'
 import { normalizeSource } from '@/lib/utils/attribution'
 import { detectInAppSocial } from '@/lib/utils/in-app-social'
 import { getCountry, detectBot } from '@/lib/utils/analytics'
-import { isPublicMarketingRoute } from '@/middleware'
+import { isCreatorProfilePath, isPublicMarketingRoute } from '@/lib/utils/marketing-paths'
 
 /** Validate a 2-letter ISO country code coming from edge headers or body. */
 function cleanCountry(raw: unknown): string | null {
   if (typeof raw !== 'string') return null
   const code = raw.trim().toUpperCase()
   return /^[A-Z]{2}$/.test(code) ? code : null
-}
-
-/** Paths that only count as a visit when they are someone's profile: a single segment that is not a known page. */
-const KNOWN_PAGES = new Set(['', 'levels', 'whats-forke', 'docs', 'blogs', 'blog', 'changelog', 'contact', 'waitlist', 'privacy', 'terms', 'refund', 'register', 'signin', 'checkout'])
-function isProfileLikePath(path: string): boolean {
-  const p = path.split('?')[0].replace(/\/+$/, '')
-  const parts = p.split('/').filter(Boolean)
-  return parts.length === 1 && !KNOWN_PAGES.has(parts[0].toLowerCase())
 }
 
 function clean(raw: unknown, max: number): string | null {
@@ -43,17 +36,22 @@ export const runtime = 'nodejs'
 
 export async function POST(req: NextRequest) {
   try {
-    const consent = req.cookies.get('forke_cookie_consent')?.value
+    const consent = getAnalyticsConsent(req.cookies)
     if (consent === 'declined') {
       return NextResponse.json({ ok: true, skipped: 'consent_declined' })
     }
 
     const body = await req.json().catch(() => ({}))
 
+    if (body === null || typeof body !== 'object') return NextResponse.json({ ok: false }, { status: 400 })
+
     const ua = req.headers.get('user-agent')
     // The middleware pings this route over 127.0.0.1, so the visitor's real host arrives in x-forke-host.
     const host = req.headers.get('x-forke-host') || req.headers.get('x-forwarded-host') || req.headers.get('host')
-    const landingPath = clean(body.landingPath, 255) || '/'
+    const landingPath = clean(body.landingPath, 255)?.split(/[?#]/, 1)[0]
+    if (!landingPath?.startsWith('/') || landingPath.startsWith('//')) {
+      return NextResponse.json({ ok: false }, { status: 400 })
+    }
 
     // headers of the original page request, forwarded by the middleware (absent when the browser pings us itself)
     const signals = req.headers.has('x-forke-sec-fetch-mode')
@@ -64,7 +62,7 @@ export async function POST(req: NextRequest) {
     // a one-word path is only a visit if it is a real profile; otherwise it is a scanner guessing (/metrics, /Dockerfile)
     if (!botResult.isBot) {
       const seg = landingPath.split('?')[0].replace(/\/+$/, '').slice(1)
-      if (isProfileLikePath(landingPath) && seg) {
+      if (isCreatorProfilePath(landingPath) && seg) {
         const found = await db
           .select({ id: users.id })
           .from(users)
@@ -76,12 +74,11 @@ export async function POST(req: NextRequest) {
     }
 
     const resolvedCountry =
-      cleanCountry(body.country) ??
       cleanCountry(req.headers.get('cf-ipcountry')) ??
       cleanCountry(req.headers.get('x-country-code')) ??
       cleanCountry(req.headers.get('x-real-ip-country')) ??
       getCountry(req.headers) ??
-      'IN'
+      'XX'
 
     // Record verified bot crawlers and security probes into page_visits
     if (botResult.isBot) {
@@ -101,18 +98,31 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: true, tracked: 'bot', category: botResult.category })
     }
 
+    if (consent !== 'accepted') {
+      return NextResponse.json({ ok: true, skipped: 'consent_required' })
+    }
+
     if (!isPublicMarketingRoute(landingPath)) {
       return NextResponse.json({ ok: true, skipped: 'non_marketing_route' })
     }
 
     // Resolve sessionId from body, cookie, or header
     const sessionId =
-      clean(body.sessionId, 64) ||
       clean(req.cookies.get('forke_session')?.value, 64) ||
+      clean(body.sessionId, 64) ||
       clean(req.headers.get('x-forke-session'), 64) ||
       null
 
-    const referrer = clean(body.referrer, 255)
+    let referrer: string | null = null
+    try {
+      const url = new URL(clean(body.referrer, 255) || '')
+      if (['http:', 'https:'].includes(url.protocol) && url.hostname !== 'forke.space' &&
+          !url.hostname.endsWith('.forke.space') && url.hostname !== req.nextUrl.hostname) {
+        referrer = url.origin + url.pathname
+      }
+    } catch {}
+
+    const campaign = clean(body.campaign, 64)
     let source = normalizeSource(typeof body.source === 'string' ? body.source : null)
     const explicitSource = body.explicitSource === true && source !== 'direct'
     let medium = clean(body.medium, 64)
@@ -143,6 +153,9 @@ export async function POST(req: NextRequest) {
       } else if (/linkedin|lnkd\.in/i.test(refLower)) {
         source = 'linkedin'
         if (!medium) medium = 'social'
+      } else {
+        source = 'referral'
+        if (!medium) medium = 'referral'
       }
     }
 
@@ -156,75 +169,66 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // Active session deduplication: record 1 visit per active 30-minute session
-    if (sessionId) {
-      const existing = await db
-        .select({ id: pageVisits.id, source: pageVisits.source, referrer: pageVisits.referrer })
-        .from(pageVisits)
-        .where(
-          and(
-            eq(pageVisits.sessionId, sessionId),
-            gt(pageVisits.createdAt, new Date(Date.now() - 30 * 60 * 1000))
-          )
-        )
-        .limit(1)
+    const event = body.event
+    if (event != null) {
+      const name = event.name
+      const id = typeof event.id === 'string' && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(event.id) ? event.id : null
+      const cta = clean(event.cta, 64)
+      if (!sessionId || !id || (name !== 'page_view' && (name !== 'cta_click' || !cta || !/^[a-z0-9_-]+$/.test(cta)))) {
+        return NextResponse.json({ ok: false }, { status: 400 })
+      }
+      await db.execute(sql`
+        INSERT INTO tracker_events (id, event_name, session_id, page_path, cta_id)
+        VALUES (${id}::uuid, ${name}, ${sessionId}, ${landingPath}, ${name === 'cta_click' ? cta : null})
+        ON CONFLICT (id) DO NOTHING
+      `)
+      if (name === 'cta_click') return NextResponse.json({ ok: true })
+    }
 
-      if (existing.length > 0) {
-        // An explicit tag wins over inferred attribution within the active session.
-        if (source !== 'direct' && (explicitSource || existing[0].source === 'direct')) {
-          await db
-            .update(pageVisits)
-            .set({
+    await db.transaction(async (tx) => {
+      if (sessionId) {
+        await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${sessionId}, 0))`)
+        const [existing] = await tx
+          .select({ id: pageVisits.id, source: pageVisits.source, path: pageVisits.landingPath })
+          .from(pageVisits)
+          .where(and(
+            eq(pageVisits.sessionId, sessionId),
+            eq(pageVisits.isBot, false),
+            gt(pageVisits.createdAt, new Date(Date.now() - 30 * 60 * 1000)),
+          ))
+          .orderBy(desc(pageVisits.createdAt))
+          .limit(1)
+
+        if (existing) {
+          // Enrich the same landing when the browser has better evidence.
+          if (source !== 'direct' && existing.path === landingPath && (explicitSource || existing.source === 'direct')) {
+            await tx.update(pageVisits).set({
               source,
               medium,
-              campaign: clean(body.campaign, 64),
+              campaign,
               referrer,
-            })
-            .where(and(
-              eq(pageVisits.id, existing[0].id),
-              explicitSource ? undefined : eq(pageVisits.source, 'direct'),
-            ))
+            }).where(eq(pageVisits.id, existing.id))
+          }
+          return
         }
-        return NextResponse.json({ ok: true, skipped: 'session_active' })
       }
-    }
 
-    // Rapid duplicate debounce: prevent duplicate records within a 15-second window
-    if (!sessionId) {
-      const recentDupe = await db
-        .select({ id: pageVisits.id })
-        .from(pageVisits)
-        .where(
-          and(
-            eq(pageVisits.landingPath, landingPath),
-            gt(pageVisits.createdAt, new Date(Date.now() - 15 * 1000))
-          )
-        )
-        .limit(1)
-
-      if (recentDupe.length > 0) {
-        return NextResponse.json({ ok: true, skipped: 'rapid_duplicate' })
-      }
-    }
-
-    await db.insert(pageVisits).values({
-      sessionId,
-      source,
-      medium,
-      campaign: clean(body.campaign, 64),
-      referrer,
-      landingPath,
-      country: resolvedCountry,
-      isBot: false,
-      botCategory: null,
-      botName: null,
-      userAgentSnippet: clean(ua, 120),
+      await tx.insert(pageVisits).values({
+        sessionId,
+        source,
+        medium,
+        campaign,
+        referrer,
+        landingPath,
+        country: resolvedCountry,
+        isBot: false,
+        userAgentSnippet: clean(ua, 120),
+      })
     })
 
     return NextResponse.json({ ok: true })
   } catch (error) {
-    // Tracking must never break a page load, swallow and report 200.
     console.error('track insert failed:', error)
-    return NextResponse.json({ ok: false }, { status: 200 })
+    return NextResponse.json({ ok: false }, { status: 503 })
   }
 }

@@ -8,13 +8,17 @@
  * commercial license from Forke Inc. is strictly prohibited.
  */
 
+import { getAnalyticsConsent } from '@/lib/utils/analytics-consent'
 import { NextRequest, NextResponse } from 'next/server'
 import { incrementBlogView } from '@/lib/blog-actions'
 
 export async function POST(
-  _req: NextRequest,
+  req: NextRequest,
   { params }: { params: Promise<{ slug: string }> }
 ) {
+  if (getAnalyticsConsent(req.cookies) !== 'accepted') {
+    return NextResponse.json({ ok: true })
+  }
   const { slug } = await params
   await incrementBlogView(slug)
   return NextResponse.json({ ok: true })

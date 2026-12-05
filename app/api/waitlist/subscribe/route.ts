@@ -8,12 +8,13 @@
  * commercial license from Forke Inc. is strictly prohibited.
  */
 
+import { getAnalyticsConsent } from '@/lib/utils/analytics-consent'
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { subscribers, pageVisits } from '@/lib/db/schema'
 import { z } from 'zod'
 import { trackForkeMailEvent } from '@/lib/mail'
-import { eq } from 'drizzle-orm'
+import { and, desc, eq, gte } from 'drizzle-orm'
 import { logAudit } from '@/lib/actions/audit-actions'
 import { readAttributionCookie, normalizeSource, readSessionId } from '@/lib/utils/attribution'
 import { getCountry } from '@/lib/utils/analytics'
@@ -30,45 +31,29 @@ export async function POST(request: NextRequest) {
     const body = await request.json()
     const { email, source } = emailSchema.parse(body)
 
-    // First-touch cookie is authoritative; the form's ?source= is a fallback for the rare no-cookie case.
+    const consent = getAnalyticsConsent(request.cookies) === 'accepted'
     const attribution = await readAttributionCookie()
     const sessionId = await readSessionId()
-    const channel = attribution.source !== 'direct' ? attribution.source : normalizeSource(source)
-    // Detect country: 1) from edge headers, 2) from first-touch cookie, 3) correlated via sessionId from page_visits
-    let country = getCountry(request.headers) || (attribution as any).country || null
-    if (!country && sessionId) {
-      try {
-        const visit = await db
-          .select({ country: pageVisits.country })
-          .from(pageVisits)
-          .where(eq(pageVisits.sessionId, sessionId))
-          .limit(1)
-          .then((rows) => rows[0])
-        if (visit?.country && visit.country !== 'unknown') {
-          country = visit.country.toUpperCase()
-        }
-      } catch {}
-    }
-
-    // Check if subscriber already exists in Drizzle
-    const existing = await db
-      .select()
-      .from(subscribers)
-      .where(eq(subscribers.email, email))
+    const [landing] = sessionId ? await db
+      .select({ source: pageVisits.source, country: pageVisits.country })
+      .from(pageVisits)
+      .where(and(eq(pageVisits.sessionId, sessionId), eq(pageVisits.isBot, false),
+        gte(pageVisits.createdAt, new Date(Date.now() - 30 * 60 * 1000))))
+      .orderBy(desc(pageVisits.createdAt))
       .limit(1)
-      .then((rows) => rows[0])
+      .catch(() => []) : []
+    const channel = !consent ? 'direct' : attribution.source !== 'direct'
+      ? attribution.source
+      : landing?.source && landing.source !== 'direct' ? landing.source : normalizeSource(source)
+    const country = consent
+      ? getCountry(request.headers) || attribution.country || (landing?.country === 'XX' ? null : landing?.country)
+      : null
 
-    if (existing) {
-      return NextResponse.json({ 
-        success: true, 
-        message: "You're already on the list!" 
-      })
-    }
-
-    await db.insert(subscribers).values({
+    const [joined] = await db.insert(subscribers).values({
       email,
       source: channel,
       attribution: {
+        waitlist: true,
         ...(attribution.medium && { medium: attribution.medium }),
         ...(attribution.campaign && { campaign: attribution.campaign }),
         ...(attribution.referrer && { referrer: attribution.referrer }),
@@ -76,7 +61,9 @@ export async function POST(request: NextRequest) {
         ...(sessionId && { sessionId }),
         ...(country && { country }),
       },
-    }).onConflictDoNothing()
+    }).onConflictDoNothing().returning({ id: subscribers.id })
+
+    if (!joined) return NextResponse.json({ success: true, message: "You're already on the list!" })
 
     // Log the event explicitly for the activity feed
     await logAudit({
