@@ -509,6 +509,13 @@ export async function middleware(req: NextRequest, ev?: NextFetchEvent) {
 }
 
 export const config = {
-  matcher: ['/((?!api|_next/static|_next/image|favicon.ico).*)'],
+  // Next.js removes these headers before handing the request to middleware.
+  matcher: [{
+    source: '/((?!api|_next/static|_next/image|favicon.ico).*)',
+    missing: [
+      { type: 'header', key: 'next-router-prefetch' },
+      { type: 'header', key: 'next-router-segment-prefetch' },
+    ],
+  }],
 }
 
