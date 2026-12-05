@@ -34,6 +34,21 @@ export async function getPublishedBlogs() {
     .orderBy(desc(blogs.createdAt))
 }
 
+/** Full public articles for the machine-readable corpus. */
+export async function getPublishedBlogCorpus() {
+  return db
+    .select({
+      title: blogs.title,
+      slug: blogs.slug,
+      contentHtml: blogs.contentHtml,
+      authorName: blogs.authorName,
+      publishedAt: blogs.publishedAt,
+    })
+    .from(blogs)
+    .where(eq(blogs.status, 'published'))
+    .orderBy(desc(blogs.createdAt), blogs.slug)
+}
+
 /** The newest few published posts, for the navbar's Resources menu. */
 export async function getRecentBlogs(limit = 3) {
   return db

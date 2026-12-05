@@ -44,7 +44,7 @@ function toList(value: unknown): string[] {
   return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && x.trim() !== '').map((x) => x.trim()) : []
 }
 
-export async function getPublishedChangelogs(): Promise<ChangelogItem[]> {
+export async function getPublishedChangelogs({ strict = false } = {}): Promise<ChangelogItem[]> {
   try {
     const rows = await db
       .select()
@@ -62,6 +62,7 @@ export async function getPublishedChangelogs(): Promise<ChangelogItem[]> {
       updatedAt: r.updatedAt.toISOString(),
     }))
   } catch (error) {
+    if (strict) throw error
     console.error('Failed to fetch published changelogs:', error)
     return []
   }
