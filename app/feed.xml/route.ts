@@ -3,23 +3,11 @@
  * @copyright (c) 2026 Forke Inc. (https://www.forke.space/)
  */
 
+import { escapeXml } from '@/lib/rss'
 import { NextResponse } from 'next/server'
 import { getPublishedBlogs } from '@/lib/blog-actions'
 
 export const dynamic = 'force-dynamic'
-
-function escapeXml(unsafe: string): string {
-  return unsafe.replace(/[<>&'"]/g, (c) => {
-    switch (c) {
-      case '<': return '&lt;'
-      case '>': return '&gt;'
-      case '&': return '&amp;'
-      case '\'': return '&apos;'
-      case '"': return '&quot;'
-      default: return c
-    }
-  })
-}
 
 export async function GET() {
   const baseUrl = 'https://www.forke.space'
