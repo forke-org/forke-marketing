@@ -67,6 +67,8 @@ ${blogMarkdown || '- [Engineering Blog Index](https://www.forke.space/blogs) - S
 
 - Sitemap: https://www.forke.space/sitemap.xml
 - RSS Feed: https://www.forke.space/feed.xml
+- Changelog RSS: https://www.forke.space/changelog/rss.xml
+- Public knowledge corpus for retrieval: https://www.forke.space/helper-rag.txt
 - Full LLM Bundle: https://www.forke.space/llms-full.txt
 `
 

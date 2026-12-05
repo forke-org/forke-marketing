@@ -138,6 +138,7 @@ export default function RootLayout({
     >
       <head>
         <link rel="alternate" type="application/rss+xml" title="The Forke Blogs" href="https://www.forke.space/feed.xml" />
+        <link rel="alternate" type="application/rss+xml" title="Forke Changelog" href="https://www.forke.space/changelog/rss.xml" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
