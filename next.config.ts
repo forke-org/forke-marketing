@@ -65,10 +65,17 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        source: '/docs/:path*',
+        headers: [{ key: 'Link', value: '</docs/llms.txt>; rel="llms-txt", </docs/llms-full.txt>; rel="llms-full-txt"' }],
+      },
+      {
         source: '/docs-demo/:path*',
         headers: [{ key: 'Link', value: '</docs-demo/llms.txt>; rel="llms-txt", </docs-demo/llms-full.txt>; rel="llms-full-txt", </docs-demo/mcp>; rel="mcp"' }],
       },
     ];
+  },
+  async rewrites() {
+    return [{ source: '/docs/:slug.md', destination: '/docs/:slug/raw' }];
   },
   async redirects() {
     const isProd = process.env.NODE_ENV === 'production';
