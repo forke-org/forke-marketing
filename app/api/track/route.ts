@@ -114,6 +114,7 @@ export async function POST(req: NextRequest) {
 
     const referrer = clean(body.referrer, 255)
     let source = normalizeSource(typeof body.source === 'string' ? body.source : null)
+    const explicitSource = body.explicitSource === true && source !== 'direct'
     let medium = clean(body.medium, 64)
 
     // Automatically detect search engines and AI tools from referrer
@@ -169,9 +170,8 @@ export async function POST(req: NextRequest) {
         .limit(1)
 
       if (existing.length > 0) {
-        // If existing record was recorded as 'direct', but this follow-up has richer attribution
-        // (e.g. client detected search engine or external referrer), upgrade the existing row!
-        if (existing[0].source === 'direct' && source !== 'direct') {
+        // An explicit tag wins over inferred attribution within the active session.
+        if (source !== 'direct' && (explicitSource || existing[0].source === 'direct')) {
           await db
             .update(pageVisits)
             .set({
@@ -180,7 +180,10 @@ export async function POST(req: NextRequest) {
               campaign: clean(body.campaign, 64),
               referrer,
             })
-            .where(eq(pageVisits.id, existing[0].id))
+            .where(and(
+              eq(pageVisits.id, existing[0].id),
+              explicitSource ? undefined : eq(pageVisits.source, 'direct'),
+            ))
         }
         return NextResponse.json({ ok: true, skipped: 'session_active' })
       }

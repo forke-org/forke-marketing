@@ -33,8 +33,10 @@ export function ClientAttributionTracker() {
         return
       }
 
-      // Deduplicate per browser tab session so we don't fire on internal page transitions
-      if (sessionStorage.getItem('forke_session_landed')) return
+      const params = new URLSearchParams(window.location.search)
+      const urlSource = params.get('source') || params.get('utm_source') || params.get('ref')
+      // A tagged link can replace the page in a tab that already sent a visit.
+      if (!urlSource && sessionStorage.getItem('forke_session_landed')) return
       sessionStorage.setItem('forke_session_landed', 'true')
 
       const ref = document.referrer || ''
@@ -94,8 +96,6 @@ export function ClientAttributionTracker() {
       }
 
       // Check URL query parameters (utm_source, source, ref)
-      const params = new URLSearchParams(window.location.search)
-      const urlSource = params.get('source') || params.get('utm_source') || params.get('ref')
       const urlMedium = params.get('utm_medium')
       const urlCampaign = params.get('utm_campaign')
       if (urlSource) source = urlSource
@@ -132,6 +132,7 @@ export function ClientAttributionTracker() {
         body: JSON.stringify({
           sessionId,
           source,
+          explicitSource: Boolean(urlSource),
           medium,
           campaign: urlCampaign || undefined,
           referrer: ref || undefined,

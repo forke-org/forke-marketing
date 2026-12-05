@@ -399,6 +399,17 @@ export async function middleware(req: NextRequest, ev?: NextFetchEvent) {
     return NextResponse.next()
   }
 
+  // Next.js can fetch linked pages before anyone opens them. Don't record
+  // those requests or let them start an analytics session.
+  if (
+    req.method === 'HEAD' ||
+    req.headers.has('next-router-prefetch') ||
+    req.headers.has('next-router-segment-prefetch') ||
+    /\bprefetch\b/i.test([req.headers.get('purpose'), req.headers.get('sec-purpose')].join(' '))
+  ) {
+    return NextResponse.next()
+  }
+
   const isProd = process.env.NODE_ENV === 'production'
   const domainOption = isProd ? { domain: '.forke.space' } : {}
 
@@ -418,14 +429,17 @@ export async function middleware(req: NextRequest, ev?: NextFetchEvent) {
 
   const hasTrackingParams = TRACKING_PARAMS.some((p) => req.nextUrl.searchParams.has(p))
   const attribution = computeAttribution(req, country)
+  const consentDeclined = req.cookies.get('forke_cookie_consent')?.value === 'declined'
+  let canStripTrackingParams = true
 
   // Track visit via background ping on a strictly public marketing landing page
-  if (isPublicMarketingRoute(pathname) && (isNewSession || hasTrackingParams || attribution.source !== 'direct')) {
+  if (!consentDeclined && isPublicMarketingRoute(pathname) && (isNewSession || hasTrackingParams || attribution.source !== 'direct')) {
     const trackOrigin = isProd ? 'http://127.0.0.1:3000' : req.nextUrl.origin
     const trackUrl = new URL('/api/track', trackOrigin)
 
     const trackPromise = fetch(trackUrl, {
       method: 'POST',
+      signal: AbortSignal.timeout(1500),
       headers: {
         'content-type': 'application/json',
         'user-agent': req.headers.get('user-agent') || '',
@@ -441,20 +455,29 @@ export async function middleware(req: NextRequest, ev?: NextFetchEvent) {
         sessionId,
         deviceId,
         source: attribution.source,
+        explicitSource: attribution.source !== 'direct' && Boolean(
+          req.nextUrl.searchParams.get('source') ||
+          req.nextUrl.searchParams.get('utm_source') ||
+          req.nextUrl.searchParams.get('ref')
+        ),
         medium: attribution.medium,
         campaign: attribution.campaign,
         referrer: attribution.referrer,
         landingPath: pathname,
         country,
       }),
-    }).catch(() => {})
+    }).then(async (response) => response.ok && (await response.json()).ok === true).catch(() => false)
 
-    if (ev?.waitUntil) {
+    if (hasTrackingParams) {
+      // A clean URL has no campaign for the browser tracker to retry.
+      // Keep the original URL if the server write couldn't be acknowledged.
+      canStripTrackingParams = await trackPromise
+    } else if (ev?.waitUntil) {
       ev.waitUntil(trackPromise)
     }
   }
 
-  if (hasTrackingParams) {
+  if (hasTrackingParams && canStripTrackingParams) {
     const cleanUrl = new URL(req.nextUrl.pathname, req.nextUrl.origin)
     req.nextUrl.searchParams.forEach((value, key) => {
       if (!TRACKING_PARAMS.includes(key)) cleanUrl.searchParams.set(key, value)
