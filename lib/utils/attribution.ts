@@ -8,6 +8,7 @@
  * commercial license from Forke Inc. is strictly prohibited.
  */
 
+import { getAnalyticsConsent } from '@/lib/utils/analytics-consent'
 import { cookies } from 'next/headers'
 
 // Single source of truth for marketing attribution.
@@ -33,6 +34,7 @@ export type Attribution = {
 export async function readSessionId(): Promise<string | undefined> {
   try {
     const store = await cookies()
+    if (getAnalyticsConsent(store) !== 'accepted') return undefined
     return store.get(SESSION_COOKIE)?.value || undefined
   } catch {
     return undefined
@@ -119,6 +121,7 @@ export type { InAppSocialResult } from './in-app-social'
 export async function readAttributionCookie(): Promise<Attribution> {
   try {
     const store = await cookies()
+    if (getAnalyticsConsent(store) !== 'accepted') return { source: 'direct' }
     const raw = store.get(ATTRIBUTION_COOKIE)?.value
     if (!raw) return { source: 'direct' }
     const parsed = JSON.parse(decodeURIComponent(raw)) as Partial<Attribution>

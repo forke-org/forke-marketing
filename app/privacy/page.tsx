@@ -8,6 +8,7 @@
  * commercial license from Forke Inc. is strictly prohibited.
  */
 
+import { AnalyticsPreferences } from '@/components/ui/AnalyticsPreferences'
 import type { Metadata } from 'next'
 import LegalPage, { Columns, List } from '@/components/legal/LegalPage'
 
@@ -156,12 +157,12 @@ export default function PrivacyPage() {
                 open private dashboards.
               </p>
               <p>
-                When you first arrive through a tagged or referring link, we store a first-party attribution cookie that
-                records the marketing channel, campaign tags (UTM parameters) and referring website. It tells us which
-                channels bring people to Forke and is linked to your account if you sign up. Google Analytics sets its
-                own cookies to measure aggregate traffic. We do <strong>not</strong> use third-party advertising trackers
-                or device fingerprinting, and we never sell your data.
+                If you enable analytics, Forke records visits, page views, selected button clicks, and marketing
+                attribution such as campaign tags and the referring website. We can link a measured visit to a
+                completed waitlist signup. Where enabled, Google Analytics also measures site usage. You can change
+                your preference across the Forke website and dashboard below.
               </p>
+              <AnalyticsPreferences />
             </>
           ),
         },

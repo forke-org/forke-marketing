@@ -373,6 +373,7 @@ export function WaitlistButton({
   return (
     <Link
       href={href}
+      data-track-cta={href === '/waitlist' ? 'join-waitlist' : href === '/register' ? 'get-started' : undefined}
       className={cn(
         'group inline-flex shrink-0 items-center gap-1.5 border border-transparent bg-accent font-medium leading-none text-[#1a0a00] shadow-[0_1px_0_rgba(255,255,255,0.25)_inset,0_8px_24px_-8px_rgba(255,122,0,0.55)] transition-colors hover:bg-accent-hover',
         sm ? 'h-8 rounded-lg px-3 text-[13px]' : 'h-10 rounded-[10px] px-4 text-[15px]',

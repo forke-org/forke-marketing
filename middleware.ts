@@ -8,14 +8,16 @@
  * commercial license from Forke Inc. is strictly prohibited.
  */
 
+import { isPublicMarketingRoute } from '@/lib/utils/marketing-paths'
+import { getAnalyticsConsent } from '@/lib/utils/analytics-consent'
 import { NextResponse } from 'next/server'
 import type { NextRequest, NextFetchEvent } from 'next/server'
 import { detectInAppSocial } from '@/lib/utils/in-app-social'
+import { detectBot } from '@/lib/utils/bot-detection'
 import { isCrawlerFilePath, isProbePath } from '@/lib/utils/probe-paths'
 
 const ATTRIBUTION_COOKIE = 'forke_attribution'
 const SESSION_COOKIE = 'forke_session'
-const DEVICE_COOKIE = 'forke_device_id'
 
 const TRACKING_PARAMS = [
   'source',
@@ -175,151 +177,6 @@ function setSessionCookie(res: NextResponse, sessionId: string) {
   })
 }
 
-function setDeviceCookie(res: NextResponse, deviceId: string) {
-  res.cookies.set(DEVICE_COOKIE, deviceId, {
-    path: '/',
-    maxAge: 60 * 60 * 24 * 365, // 365 days (1 year persistent device identifier)
-    sameSite: 'lax',
-    domain: process.env.NODE_ENV === 'production' ? '.forke.space' : undefined,
-  })
-}
-
-const RESERVED_NON_MARKETING_PREFIXES = [
-  '/admin',
-  '/api',
-  '/dashboard',
-  '/tasks',
-  '/earnings',
-  '/escrow',
-  '/submissions',
-  '/notifications',
-  '/settings',
-  '/messages',
-  '/support',
-  '/developers',
-  '/onboarding',
-  '/post-task',
-  '/ide',
-  '/auth',
-  '/signin',
-  '/register',
-  '/checkout',
-  '/setup',
-  '/login',
-  '/logout',
-  '/profile',
-  '/actuator',
-  '/wp-',
-  '/wp',
-  '/php',
-  '/env',
-  '/.env',
-  '/.ssh',
-  '/.git',
-  '/id_rsa',
-  '/Jenkinsfile',
-  '/owa',
-  '/solr',
-  '/graphql',
-  '/account',
-  '/signup',
-  '/feed',
-  '/fetch',
-  '/proxy',
-  '/error_log',
-  '/server-status',
-  '/nginx_status',
-  '/dns-query',
-  '/aaa9',
-  '/aab9',
-  '/Dr0v',
-  '/redirect',
-  '/read',
-  '/version',
-  '/management',
-  '/console',
-  '/wiki',
-  '/adfa',
-  '/WebInterface',
-  '/download',
-  '/raw',
-  '/screenshot',
-  '/_',
-]
-
-const STATIC_MARKETING_PATHS = new Set([
-  '/',
-  '/whats-forke',
-  '/levels',
-  '/waitlist',
-  '/pricing',
-  '/changelog',
-  '/contact',
-  '/privacy',
-  '/terms',
-  '/refund',
-  '/mcp',
-  '/blogs',
-  '/blog',
-  '/docs',
-])
-
-export function isPublicMarketingRoute(pathname: string): boolean {
-  if (!pathname || pathname === '') return false
-  const cleanPath = pathname.split('?')[0].replace(/\/+$/, '') || '/'
-
-  // Explicitly reject any reserved / admin / dashboard / internal paths
-  for (const prefix of RESERVED_NON_MARKETING_PREFIXES) {
-    if (cleanPath === prefix || cleanPath.startsWith(`${prefix}/`) || cleanPath.startsWith(prefix)) {
-      return false
-    }
-  }
-
-  // Reject files, manifests, icons, images, probes
-  if (
-    cleanPath.includes('.') ||
-    cleanPath.endsWith('/opengraph-image') ||
-    cleanPath.includes('env') ||
-    cleanPath.includes('probe') ||
-    cleanPath.includes('config')
-  ) {
-    return false
-  }
-
-  // Allow static marketing landing pages
-  if (STATIC_MARKETING_PATHS.has(cleanPath)) {
-    return true
-  }
-
-  // Allow blog posts: /blogs/:slug or /blog/:slug
-  if (cleanPath.startsWith('/blogs/') || cleanPath.startsWith('/blog/')) {
-    const slug = cleanPath.replace(/^\/(blogs|blog)\//, '')
-    return slug.length > 0 && !slug.includes('/') && /^[a-zA-Z0-9_-]+$/.test(slug)
-  }
-
-  // Allow documentation pages: /docs/:slug
-  if (cleanPath.startsWith('/docs/')) {
-    const docSlug = cleanPath.replace(/^\/docs\//, '')
-    return docSlug.length > 0 && !docSlug.includes('/') && /^[a-zA-Z0-9_-]+$/.test(docSlug)
-  }
-
-  // Allow public creator / developer profile: /:username (minimum 2 chars, alphanumeric)
-  const username = cleanPath.slice(1)
-  if (/^[a-zA-Z0-9][a-zA-Z0-9_-]{1,38}$/.test(username)) {
-    if (
-      username.startsWith('wp') ||
-      username.startsWith('actuator') ||
-      username.includes('test') ||
-      username.length < 2
-    ) {
-      return false
-    }
-    return true
-  }
-
-  return false
-}
-
 let cachedWaitlistStatus: { enabled: boolean; expiry: number } | null = null
 
 async function fetchWaitlistStatus(origin: string): Promise<boolean> {
@@ -413,10 +270,11 @@ export async function middleware(req: NextRequest, ev?: NextFetchEvent) {
   const isProd = process.env.NODE_ENV === 'production'
   const domainOption = isProd ? { domain: '.forke.space' } : {}
 
-  // Check or initialize device ID and session ID
-  const existingDevice = req.cookies.get(DEVICE_COOKIE)?.value
-  const deviceId = existingDevice || newId()
-
+  const consent = getAnalyticsConsent(req.cookies)
+  const publicLanding = isPublicMarketingRoute(pathname)
+  const canTrack = consent === 'accepted' && publicLanding
+  const crawler = publicLanding && consent !== 'declined' &&
+    detectBot(req.headers.get('user-agent'), pathname, req.headers.get('host')).isBot
   const existingSession = req.cookies.get(SESSION_COOKIE)?.value
   const sessionId = existingSession || newId()
   const isNewSession = !existingSession
@@ -429,11 +287,10 @@ export async function middleware(req: NextRequest, ev?: NextFetchEvent) {
 
   const hasTrackingParams = TRACKING_PARAMS.some((p) => req.nextUrl.searchParams.has(p))
   const attribution = computeAttribution(req, country)
-  const consentDeclined = req.cookies.get('forke_cookie_consent')?.value === 'declined'
-  let canStripTrackingParams = true
+  let canStripTrackingParams = consent === 'declined'
 
   // Track visit via background ping on a strictly public marketing landing page
-  if (!consentDeclined && isPublicMarketingRoute(pathname) && (isNewSession || hasTrackingParams || attribution.source !== 'direct')) {
+  if (crawler || (canTrack && (isNewSession || hasTrackingParams || attribution.source !== 'direct'))) {
     const trackOrigin = isProd ? 'http://127.0.0.1:3000' : req.nextUrl.origin
     const trackUrl = new URL('/api/track', trackOrigin)
 
@@ -442,6 +299,7 @@ export async function middleware(req: NextRequest, ev?: NextFetchEvent) {
       signal: AbortSignal.timeout(1500),
       headers: {
         'content-type': 'application/json',
+        ...(canTrack && { cookie: 'forke_analytics_consent=accepted' }),
         'user-agent': req.headers.get('user-agent') || '',
         'x-real-ip': req.headers.get('x-real-ip') || req.headers.get('x-forwarded-for') || '',
         'cf-ipcountry': country || '',
@@ -453,7 +311,6 @@ export async function middleware(req: NextRequest, ev?: NextFetchEvent) {
       },
       body: JSON.stringify({
         sessionId,
-        deviceId,
         source: attribution.source,
         explicitSource: attribution.source !== 'direct' && Boolean(
           req.nextUrl.searchParams.get('source') ||
@@ -468,7 +325,7 @@ export async function middleware(req: NextRequest, ev?: NextFetchEvent) {
       }),
     }).then(async (response) => response.ok && (await response.json()).ok === true).catch(() => false)
 
-    if (hasTrackingParams) {
+    if (canTrack && hasTrackingParams) {
       // A clean URL has no campaign for the browser tracker to retry.
       // Keep the original URL if the server write couldn't be acknowledged.
       canStripTrackingParams = await trackPromise
@@ -483,9 +340,8 @@ export async function middleware(req: NextRequest, ev?: NextFetchEvent) {
       if (!TRACKING_PARAMS.includes(key)) cleanUrl.searchParams.set(key, value)
     })
     const redirect = NextResponse.redirect(cleanUrl)
-    setDeviceCookie(redirect, deviceId)
-    setSessionCookie(redirect, sessionId)
-    if (attribution.source !== 'direct' || attribution.medium || attribution.campaign) {
+    if (canTrack && isNewSession) setSessionCookie(redirect, sessionId)
+    if (canTrack && (attribution.source !== 'direct' || attribution.medium || attribution.campaign)) {
       setAttributionCookie(redirect, attribution)
     }
     return redirect
@@ -497,11 +353,10 @@ export async function middleware(req: NextRequest, ev?: NextFetchEvent) {
   const res = NextResponse.next()
   res.cookies.set('waitlist_active', waitlistEnabled ? 'true' : 'false', { path: '/', ...domainOption })
   res.cookies.set('site_access_public', siteAccess ? 'true' : 'false', { path: '/', ...domainOption })
-  setDeviceCookie(res, deviceId)
-  setSessionCookie(res, sessionId)
+  if (canTrack && isNewSession) setSessionCookie(res, sessionId)
   const existingAttrCookie = req.cookies.get(ATTRIBUTION_COOKIE)?.value
   const isExternalTouch = attribution.source !== 'direct' || attribution.campaign || hasTrackingParams
-  if ((!existingAttrCookie && isExternalTouch) || hasTrackingParams) {
+  if (canTrack && ((!existingAttrCookie && isExternalTouch) || hasTrackingParams)) {
     setAttributionCookie(res, attribution)
   }
 
