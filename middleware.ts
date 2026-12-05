@@ -13,7 +13,7 @@ import { getAnalyticsConsent } from '@/lib/utils/analytics-consent'
 import { NextResponse } from 'next/server'
 import type { NextRequest, NextFetchEvent } from 'next/server'
 import { detectInAppSocial } from '@/lib/utils/in-app-social'
-import { detectBot } from '@/lib/utils/analytics'
+import { detectBot } from '@/lib/utils/bot-detection'
 import { isCrawlerFilePath, isProbePath } from '@/lib/utils/probe-paths'
 
 const ATTRIBUTION_COOKIE = 'forke_attribution'

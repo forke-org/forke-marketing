@@ -16,7 +16,8 @@ import { db } from '@/lib/db'
 import { pageVisits, users } from '@/lib/db/schema'
 import { normalizeSource } from '@/lib/utils/attribution'
 import { detectInAppSocial } from '@/lib/utils/in-app-social'
-import { getCountry, detectBot } from '@/lib/utils/analytics'
+import { getCountry } from '@/lib/utils/analytics'
+import { detectBot } from '@/lib/utils/bot-detection'
 import { isCreatorProfilePath, isPublicMarketingRoute } from '@/lib/utils/marketing-paths'
 
 /** Validate a 2-letter ISO country code coming from edge headers or body. */
