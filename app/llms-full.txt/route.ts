@@ -4,13 +4,31 @@
  */
 
 import { NextResponse } from 'next/server'
-import { getPublishedBlogs } from '@/lib/blog-actions'
+import TurndownService from 'turndown'
+import { getPublishedBlogCorpus } from '@/lib/blog-actions'
+import { getPublishedChangelogs } from '@/lib/actions/changelog-actions'
 import { ALL_ARTICLES, getArticleMarkdown } from '@/app/(marketing)/docs/content'
 
 export const dynamic = 'force-dynamic'
 
+function loadPublishedContent() {
+  return Promise.all([getPublishedBlogCorpus(), getPublishedChangelogs({ strict: true })])
+}
+
 export async function GET() {
-  const blogs = await getPublishedBlogs().catch(() => [])
+  let published: Awaited<ReturnType<typeof loadPublishedContent>>
+  try {
+    published = await loadPublishedContent()
+  } catch {
+    return new NextResponse('Published content is temporarily unavailable.', {
+      status: 503,
+      headers: { 'Cache-Control': 'no-store' },
+    })
+  }
+  const [blogs, changelogs] = published
+  const markdown = new TurndownService({ headingStyle: 'atx', codeBlockStyle: 'fenced' })
+  markdown.remove(['script', 'style', 'iframe'])
+  markdown.keep(['table'])
 
   const blogSection = blogs
     .map((b) => {
@@ -19,11 +37,28 @@ export async function GET() {
 - URL: https://www.forke.space/blogs/${b.slug}
 - Author: ${b.authorName || 'The Forke Team'}
 - Published: ${date}
-- Reading Time: ${b.readingMinutes} min
-- Summary: ${b.excerpt || 'No summary available.'}
+
+${markdown.turndown(b.contentHtml ?? '')}
 `
     })
     .join('\n')
+
+  const changelogSection = changelogs.map((entry) => {
+    const improvements = entry.improvements.length
+      ? '\n#### Improvements\n' + entry.improvements.map((item) => '- ' + item).join('\n')
+      : ''
+    const fixes = entry.fixes.length
+      ? '\n#### Fixes\n' + entry.fixes.map((item) => '- ' + item).join('\n')
+      : ''
+    return `### ${entry.title}
+- URL: https://www.forke.space/changelog#${entry.slug}
+- Published: ${entry.publishedAt.slice(0, 10)}
+
+${entry.description}
+${improvements}
+${fixes}
+`
+  }).join('\n---\n\n')
 
   const docsSection = ALL_ARTICLES
     .map((a) => {
@@ -95,7 +130,13 @@ ${blogSection}
 
 ---
 
-## 5. Official Endpoints & Feeds
+## 5. Published Changelog
+
+${changelogSection}
+
+---
+
+## 6. Official Endpoints & Feeds
 
 - Homepage: https://www.forke.space/
 - What is Forke: https://www.forke.space/whats-forke
@@ -109,7 +150,7 @@ ${blogSection}
   return new NextResponse(content, {
     headers: {
       'Content-Type': 'text/plain; charset=utf-8',
-      'Cache-Control': 'public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400',
+      'Cache-Control': 'public, max-age=0, s-maxage=60, must-revalidate',
     },
   })
 }
