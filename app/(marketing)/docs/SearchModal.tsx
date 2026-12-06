@@ -24,6 +24,10 @@ interface SearchModalProps {
 export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
   const [query, setQuery] = useState('')
   const [selectedIndex, setSelectedIndex] = useState(0)
+  const [reply, setReply] = useState<{ answer: string; citations: { title: string; url: string }[] } | null>(null)
+  const [pending, setPending] = useState(false)
+  const [error, setError] = useState('')
+  const requestRef = useRef<AbortController | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
   const router = useRouter()
@@ -36,6 +40,40 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
       setTimeout(() => inputRef.current?.focus(), 50)
     }
   }, [isOpen])
+
+  useEffect(() => {
+    setReply(null)
+    setError('')
+    setPending(false)
+    return () => requestRef.current?.abort()
+  }, [isOpen, query])
+
+  async function askDocs() {
+    requestRef.current?.abort()
+    const request = new AbortController()
+    requestRef.current = request
+    setPending(true)
+    setError('')
+    setReply(null)
+    try {
+      const result = await fetch('/api/docs/search', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query: query.trim() }),
+        signal: request.signal,
+      })
+      if (!result.ok) {
+        setError(result.status === 429 ? 'Search is busy. Try again in a moment.' : 'Answers are temporarily unavailable.')
+      } else {
+        const answer = await result.json()
+        if (!request.signal.aborted) setReply(answer)
+      }
+    } catch {
+      if (!request.signal.aborted) setError('Could not load an answer. Try again.')
+    } finally {
+      if (!request.signal.aborted) setPending(false)
+    }
+  }
 
   // Filtered articles with section headers
   const results = useMemo(() => {
@@ -106,7 +144,7 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
       } else if (e.key === 'ArrowUp') {
         e.preventDefault()
         setSelectedIndex((prev) => (prev - 1 + totalItems) % totalItems)
-      } else if (e.key === 'Enter') {
+      } else if (e.key === 'Enter' && e.target === inputRef.current) {
         e.preventDefault()
         if (query.trim() && results[selectedIndex]) {
           handleSelect(results[selectedIndex].article.slug)
@@ -156,6 +194,36 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
             </kbd>
           )}
         </div>
+
+        {process.env.NEXT_PUBLIC_DOCS_SEARCH_ENABLED === 'true' && query.trim().length >= 3 && query.trim().length <= 600 && (
+          <div className="border-b border-white/[0.08] px-4 py-3">
+            <button
+              type="button"
+              onClick={askDocs}
+              disabled={pending}
+              className="h-9 rounded-md border border-white/[0.12] px-3 text-sm text-white hover:bg-white/[0.06] disabled:opacity-50"
+            >
+              {pending ? 'Searching…' : 'Ask Forke docs'}
+            </button>
+            <div aria-live="polite">
+              {error && <p className="mt-2 text-sm text-white/70">{error}</p>}
+              {reply && (
+                <>
+                  <p className="mt-3 max-h-36 overflow-y-auto whitespace-pre-line text-sm leading-6 text-white/90">
+                    {reply.answer || 'No answer found in the published sources.'}
+                  </p>
+                  {!!reply.citations.length && (
+                    <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                      {reply.citations.map(({ title, url }) => (
+                        <li key={url}><a href={url} className="text-accent hover:underline">{title}</a></li>
+                      ))}
+                    </ul>
+                  )}
+                </>
+              )}
+            </div>
+          </div>
+        )}
 
         {/* Results / Suggestions List */}
         <div ref={listRef} className="max-h-[60vh] overflow-y-auto p-2 docs-scroll">
