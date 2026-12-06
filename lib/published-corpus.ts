@@ -90,6 +90,20 @@ Developers climb 25 levels in 5 tiers by earning XP from approved submissions, c
 
 Forke Mail (https://mail.forke.space) is Forke's email platform: transactional email API, SMTP, broadcasts, templates, workflows, webhooks, a CLI and an MCP server. One monthly allowance covers transactional email and broadcasts.
 
+Product page: https://www.forke.space/forke-mail. Forke Mail is in early access; request an invite at https://mail.forke.space/login/?access=1. Transactional email always skips the broadcast queue. AI agents connect through the MCP server (https://mail.forke.space/mcp) or the CLI; sending real email, launching a broadcast or changing billing asks the user first, and agents never see passwords or pay.
+
+Price comparison at list prices (November 2026, cheapest way to send that many emails a month):
+
+| Platform | Free plan | 20k emails | 50k emails | 200k emails | Extra per 1,000 |
+| --- | --- | --- | --- | --- | --- |
+| Forke Mail | 3,000 a month, forever | $7 | $15 | $75 | $0.70 |
+| Resend | 3,000 a month, forever | $20 | $20 | $160 | $0.90 |
+| SendGrid | 60-day trial only | from $19.95 | from $19.95 | Not listed | Not listed |
+| Mailgun | 100 a day | $33 | $35 | $200 | $1.10–1.80 |
+| Postmark | 100 a month | $29.50 | $66 | $246 | $1.20–1.80 |
+
+Sending 50,000 emails a month plus newsletters to 15,000 contacts costs $15 on Forke Mail Team, against $140 on Resend Pro plus Marketing.
+
 | Plan | Price per month | Emails per month | Contacts | Domains | Webhooks | Data kept |
 | --- | --- | --- | --- | --- | --- | --- |
 | Hobby | Free | 3,000 (100 a day) | 1,000 | 3 | 1 | 30 days |
@@ -129,6 +143,7 @@ ${changelogSection}
 - Homepage: https://www.forke.space/
 - What is Forke: https://www.forke.space/whats-forke
 - Levels: https://www.forke.space/levels
+- Forke Mail: https://www.forke.space/forke-mail
 - Engineering Blogs: https://www.forke.space/blogs
 - RSS Feed: https://www.forke.space/feed.xml
 - Sitemap: https://www.forke.space/sitemap.xml

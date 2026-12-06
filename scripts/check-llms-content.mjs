@@ -14,7 +14,7 @@ const publicFrontend = changed.filter((file) => {
     || /^components\/(landing|legal)\//.test(file)
 })
 
-if (publicFrontend.length && !changed.includes('app/llms-full.txt/route.ts')) {
+if (publicFrontend.length && !changed.some((file) => file === 'app/llms-full.txt/route.ts' || file === 'lib/published-corpus.ts')) {
   console.error('Review llms-full.txt for these public frontend changes:')
   for (const file of publicFrontend) console.error('  ' + file)
   console.error('Update its exported copy in this PR. For a layout-only change, mark the PR with llms-content-unchanged after checking that no public wording changed.')
