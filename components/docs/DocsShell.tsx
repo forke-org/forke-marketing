@@ -113,7 +113,6 @@ export default function DocsShell({ index, children }: { index: SearchEntry[]; c
             <button onClick={() => setSearch(true)} aria-label="Search" className="flex h-9 w-9 items-center justify-center rounded-lg text-white/60 hover:bg-white/[0.05] md:hidden">
               <Search className="h-4 w-4" />
             </button>
-            <a href="https://status.forke.space" target="_blank" rel="noopener noreferrer" className="hidden h-8 items-center rounded-lg px-3 text-[13px] text-white/55 transition-colors hover:bg-white/[0.05] hover:text-white sm:flex">Status</a>
             <AccountButton mail={tab.id === 'mail' || tab.id === 'api' || tab.id === 'agents'} />
           </div>
         </div>
