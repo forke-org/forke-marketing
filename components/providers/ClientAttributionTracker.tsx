@@ -10,11 +10,9 @@ import { usePathname } from 'next/navigation'
 import { isPublicMarketingRoute } from '@/lib/utils/marketing-paths'
 import { useCookieConsent } from './CookieConsentProvider'
 
+/** The visit's session id. Each call pushes expiry 30 minutes out, so a session only ends after 30 idle minutes. */
 function sessionId(): string {
-  const existing = document.cookie.match(/(?:^|; )forke_session=([^;]+)/)?.[1]
-  if (existing) return existing
-
-  const id = crypto.randomUUID()
+  const id = document.cookie.match(/(?:^|; )forke_session=([^;]+)/)?.[1] || crypto.randomUUID()
   const domain = location.hostname === 'forke.space' || location.hostname.endsWith('.forke.space')
     ? '; Domain=forke.space; Secure'
     : ''

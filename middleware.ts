@@ -171,7 +171,7 @@ function setAttributionCookie(res: NextResponse, attribution: object) {
 function setSessionCookie(res: NextResponse, sessionId: string) {
   res.cookies.set(SESSION_COOKIE, sessionId, {
     path: '/',
-    maxAge: 60 * 30, // 30 minutes active session window
+    maxAge: 60 * 30, // rolling: refreshed on every page, so a session ends after 30 idle minutes, not 30 minutes after it began
     sameSite: 'lax',
     domain: process.env.NODE_ENV === 'production' ? '.forke.space' : undefined,
   })
@@ -340,7 +340,7 @@ export async function middleware(req: NextRequest, ev?: NextFetchEvent) {
       if (!TRACKING_PARAMS.includes(key)) cleanUrl.searchParams.set(key, value)
     })
     const redirect = NextResponse.redirect(cleanUrl)
-    if (canTrack && isNewSession) setSessionCookie(redirect, sessionId)
+    if (canTrack) setSessionCookie(redirect, sessionId)
     if (canTrack && (attribution.source !== 'direct' || attribution.medium || attribution.campaign)) {
       setAttributionCookie(redirect, attribution)
     }
@@ -353,7 +353,7 @@ export async function middleware(req: NextRequest, ev?: NextFetchEvent) {
   const res = NextResponse.next()
   res.cookies.set('waitlist_active', waitlistEnabled ? 'true' : 'false', { path: '/', ...domainOption })
   res.cookies.set('site_access_public', siteAccess ? 'true' : 'false', { path: '/', ...domainOption })
-  if (canTrack && isNewSession) setSessionCookie(res, sessionId)
+  if (canTrack) setSessionCookie(res, sessionId)
   const existingAttrCookie = req.cookies.get(ATTRIBUTION_COOKIE)?.value
   const isExternalTouch = attribution.source !== 'direct' || attribution.campaign || hasTrackingParams
   if (canTrack && ((!existingAttrCookie && isExternalTouch) || hasTrackingParams)) {
