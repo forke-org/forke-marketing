@@ -272,7 +272,9 @@ export async function middleware(req: NextRequest, ev?: NextFetchEvent) {
 
   const consent = getAnalyticsConsent(req.cookies)
   const publicLanding = isPublicMarketingRoute(pathname)
-  const canTrack = consent === 'accepted' && publicLanding
+  // Team browsers carry forke_internal (set by the admin app), so our own visits never count as traffic.
+  const internal = req.cookies.get('forke_internal')?.value === '1'
+  const canTrack = consent === 'accepted' && publicLanding && !internal
   const crawler = publicLanding && consent !== 'declined' &&
     detectBot(req.headers.get('user-agent'), pathname, req.headers.get('host')).isBot
   const existingSession = req.cookies.get(SESSION_COOKIE)?.value
@@ -290,7 +292,10 @@ export async function middleware(req: NextRequest, ev?: NextFetchEvent) {
   let canStripTrackingParams = consent === 'declined'
 
   // Track visit via background ping on a strictly public marketing landing page
-  if (crawler || (canTrack && (isNewSession || hasTrackingParams || attribution.source !== 'direct'))) {
+  // Only crawlers are recorded from here. People are recorded by the page's own script once it runs in their
+  // browser (ClientAttributionTracker), so scrapers that copy a browser's user agent but never run the page
+  // can't show up as "direct" visitors.
+  if (crawler) {
     const trackOrigin = isProd ? 'http://127.0.0.1:3000' : req.nextUrl.origin
     const trackUrl = new URL('/api/track', trackOrigin)
 
@@ -325,14 +330,11 @@ export async function middleware(req: NextRequest, ev?: NextFetchEvent) {
       }),
     }).then(async (response) => response.ok && (await response.json()).ok === true).catch(() => false)
 
-    if (canTrack && hasTrackingParams) {
-      // A clean URL has no campaign for the browser tracker to retry.
-      // Keep the original URL if the server write couldn't be acknowledged.
-      canStripTrackingParams = await trackPromise
-    } else if (ev?.waitUntil) {
-      ev.waitUntil(trackPromise)
-    }
+    if (ev?.waitUntil) ev.waitUntil(trackPromise)
   }
+  // The campaign is kept in the attribution cookie set below, where the browser tracker reads it, so the
+  // visible URL can be cleaned straight away.
+  if (canTrack && hasTrackingParams) canStripTrackingParams = true
 
   if (hasTrackingParams && canStripTrackingParams) {
     const cleanUrl = new URL(req.nextUrl.pathname, req.nextUrl.origin)

@@ -14,7 +14,7 @@ import type { NextRequest } from 'next/server'
 import { eq, and, gt, desc, sql } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { pageVisits, users } from '@/lib/db/schema'
-import { normalizeSource } from '@/lib/utils/attribution'
+import { ATTRIBUTION_COOKIE, normalizeSource } from '@/lib/utils/attribution'
 import { detectInAppSocial } from '@/lib/utils/in-app-social'
 import { getCountry } from '@/lib/utils/analytics'
 import { detectBot } from '@/lib/utils/bot-detection'
@@ -103,6 +103,10 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: true, skipped: 'consent_required' })
     }
 
+    if (req.cookies.get('forke_internal')?.value === '1') {
+      return NextResponse.json({ ok: true, skipped: 'internal' })
+    }
+
     if (!isPublicMarketingRoute(landingPath)) {
       return NextResponse.json({ ok: true, skipped: 'non_marketing_route' })
     }
@@ -117,16 +121,38 @@ export async function POST(req: NextRequest) {
     let referrer: string | null = null
     try {
       const url = new URL(clean(body.referrer, 255) || '')
-      if (['http:', 'https:'].includes(url.protocol) && url.hostname !== 'forke.space' &&
+      const local = /^(localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0)$/.test(url.hostname) || url.hostname.endsWith('.localhost')
+      if (['http:', 'https:'].includes(url.protocol) && url.hostname !== 'forke.space' && !local &&
           !url.hostname.endsWith('.forke.space') && url.hostname !== req.nextUrl.hostname) {
         referrer = url.origin + url.pathname
       }
     } catch {}
 
-    const campaign = clean(body.campaign, 64)
+    let campaign = clean(body.campaign, 64)
     let source = normalizeSource(typeof body.source === 'string' ? body.source : null)
-    const explicitSource = body.explicitSource === true && source !== 'direct'
+    let explicitSource = body.explicitSource === true && source !== 'direct'
     let medium = clean(body.medium, 64)
+
+    // The middleware strips ?utm_… from the address bar after saving it in the attribution cookie. When the
+    // browser reports a landing without a source, use that cookie if it was written in the last 30 minutes.
+    if (source === 'direct' && !referrer) {
+      try {
+        const saved = JSON.parse(decodeURIComponent(req.cookies.get(ATTRIBUTION_COOKIE)?.value || ''))
+        const fresh = typeof saved?.firstSeenAt === 'string' && Date.now() - Date.parse(saved.firstSeenAt) < 30 * 60 * 1000
+        if (fresh && typeof saved.source === 'string' && saved.source !== 'direct') {
+          source = normalizeSource(saved.source)
+          medium = medium || clean(saved.medium, 64)
+          campaign = campaign || clean(saved.campaign, 64)
+          explicitSource = true
+          if (typeof saved.referrer === 'string') {
+            try {
+              const u = new URL(saved.referrer)
+              referrer = u.origin + u.pathname
+            } catch {}
+          }
+        }
+      } catch {}
+    }
 
     // Automatically detect search engines and AI tools from referrer
     if (source === 'direct' && referrer) {

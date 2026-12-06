@@ -46,9 +46,8 @@ export async function POST(request: NextRequest) {
     const channel = !consent ? 'no_consent' : attribution.source !== 'direct'
       ? attribution.source
       : landing?.source && landing.source !== 'direct' ? landing.source : normalizeSource(source)
-    const country = consent
-      ? getCountry(request.headers) || attribution.country || (landing?.country === 'XX' ? null : landing?.country)
-      : null
+    // Country is a coarse fact about the signup itself (from the edge, never the IP), kept even without analytics consent.
+    const country = getCountry(request.headers) || (consent ? attribution.country || (landing?.country === 'XX' ? null : landing?.country) : null)
 
     const [joined] = await db.insert(subscribers).values({
       email,
