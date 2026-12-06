@@ -105,7 +105,7 @@ function currentMajor(base: number, baseDate: number, now = Date.now()) {
 function staleBrowser(ua: string): string | null {
   const chrome = ua.match(/(?:Chrome|CriOS)\/(\d+)/)
   if (chrome && !/Edg|OPR|SamsungBrowser|YaBrowser|UCBrowser/.test(ua)) {
-    if (Number(chrome[1]) < currentMajor(120, Date.UTC(2023, 11, 5)) - 14) return 'Outdated Chrome'
+    if (Number(chrome[1]) < currentMajor(120, Date.UTC(2023, 11, 5)) - 8) return 'Outdated Chrome' // Chrome updates itself; real visitors are within a few versions
   }
   const firefox = ua.match(/(?:Firefox|FxiOS)\/(\d+)/)
   if (firefox && Number(firefox[1]) < currentMajor(121, Date.UTC(2023, 11, 19)) - 24) return 'Outdated Firefox' // allows for ESR
