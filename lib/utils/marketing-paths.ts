@@ -87,6 +87,7 @@ const STATIC_MARKETING_PATHS = new Set([
   '/blog',
   '/docs',
   '/docs-demo',
+  '/forke-mail',
 ])
 
 export function isPublicMarketingRoute(pathname: string): boolean {
