@@ -11,7 +11,7 @@
 import { publicMarketingPages } from '@/lib/public-marketing-pages'
 import { MetadataRoute } from 'next'
 import { getPublishedBlogSlugs } from '@/lib/blog-actions'
-import { ALL_ARTICLES } from '@/app/(marketing)/docs/content'
+import { allPaths } from '@/lib/docs/load'
 
 // Regenerate so newly published posts appear without a redeploy.
 export const dynamic = 'force-dynamic'
@@ -29,9 +29,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })
   )
 
-  // Every docs article, keyed by its slug.
-  const docsEntries: MetadataRoute.Sitemap = ALL_ARTICLES.map((a) => ({
-    url: `${baseUrl}/docs/${a.slug}`,
+  // Every docs page, the docs home included.
+  const docsEntries: MetadataRoute.Sitemap = allPaths().map((p) => ({
+    url: `${baseUrl}/docs${p ? '/' + p : ''}`,
     lastModified: now,
     changeFrequency: 'weekly',
     priority: 0.7,

@@ -66,22 +66,19 @@ const nextConfig: NextConfig = {
     return [
       {
         source: '/docs/:path*',
-        headers: [{ key: 'Link', value: '</docs/llms.txt>; rel="llms-txt", </docs/llms-full.txt>; rel="llms-full-txt"' }],
-      },
-      {
-        source: '/docs-demo/:path*',
-        headers: [{ key: 'Link', value: '</docs-demo/llms.txt>; rel="llms-txt", </docs-demo/llms-full.txt>; rel="llms-full-txt", </docs-demo/mcp>; rel="mcp"' }],
+        headers: [{ key: 'Link', value: '</docs/llms.txt>; rel="llms-txt", </docs/llms-full.txt>; rel="llms-full-txt", </docs/mcp>; rel="mcp"' }],
       },
     ];
-  },
-  async rewrites() {
-    return [{ source: '/docs/:slug.md', destination: '/docs/:slug/raw' }];
   },
   async redirects() {
     const isProd = process.env.NODE_ENV === 'production';
     const dashboardUrl = process.env.NEXT_PUBLIC_DASHBOARD_URL || (isProd ? 'https://dashboard.forke.space' : 'http://localhost:3001');
     const adminUrl = process.env.NEXT_PUBLIC_ADMIN_URL || (isProd ? 'https://admin.forke.space' : 'http://localhost:3002');
     return [
+      { source: '/docs-demo.md', destination: '/docs.md', permanent: true },
+      { source: '/docs-demo/:path*', destination: '/docs/:path*', permanent: true },
+      { source: '/docs/:slug/raw', destination: '/docs/raw/:slug', permanent: true },
+
       {
         source: '/dashboard/:path*',
         destination: `${dashboardUrl}/dashboard/:path*`,

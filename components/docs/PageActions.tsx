@@ -20,8 +20,8 @@ export function PageActions({ path }: { path: string }) {
   const [open, setOpen] = useState(false)
   const [copied, setCopied] = useState<'page' | 'mcp' | null>(null)
   const box = useRef<HTMLDivElement>(null)
-  const md = `/docs-demo${path ? '/' + path : ''}.md`
-  const url = `https://www.forke.space/docs-demo${path ? '/' + path : ''}`
+  const md = `/docs${path ? '/' + path : ''}.md`
+  const url = `https://www.forke.space/docs${path ? '/' + path : ''}`
   const prompt = encodeURIComponent(`Read ${url}.md so I can ask you questions about it.`)
 
   useEffect(() => {
@@ -49,7 +49,7 @@ export function PageActions({ path }: { path: string }) {
   }
   const copyMcp = async () => {
     try {
-      await navigator.clipboard.writeText('https://www.forke.space/docs-demo/mcp')
+      await navigator.clipboard.writeText('https://www.forke.space/docs/mcp')
       flash('mcp')
     } catch {}
   }

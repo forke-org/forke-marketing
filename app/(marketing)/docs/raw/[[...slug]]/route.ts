@@ -10,9 +10,10 @@
 
 import { allPaths } from '@/lib/docs/load'
 import { markdownFor } from '@/lib/docs/agents'
+import { LEGACY } from '@/lib/docs/nav'
 
 /**
- * The markdown of a page. Reached as /docs-demo/<page>.md (and /docs-demo/skill.md), or as the page address itself when an
+ * The markdown of a page. Reached as /docs/<page>.md (and /docs/skill.md), or as the page address itself when an
  * agent asks for text/markdown: the middleware rewrites those requests here.
  */
 
@@ -24,14 +25,15 @@ export function generateStaticParams() {
 
 export async function GET(_: Request, { params }: { params: Promise<{ slug?: string[] }> }) {
   const path = ((await params).slug ?? []).join('/')
-  const body = markdownFor(path)
-  if (!body) return new Response('Not found. See https://www.forke.space/docs-demo/llms.txt for every page.\n', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } })
+  const canonical = LEGACY[path] ?? path
+  const body = markdownFor(canonical)
+  if (!body) return new Response('Not found. See https://www.forke.space/docs/llms.txt for every page.\n', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } })
   return new Response(body, {
     headers: {
       'Content-Type': 'text/markdown; charset=utf-8',
       'Cache-Control': 'public, max-age=300, s-maxage=3600',
       'X-Robots-Tag': 'noindex',
-      Link: `<https://www.forke.space/docs-demo${path && path !== 'skill' ? '/' + path : ''}>; rel="canonical"`,
+      Link: `<https://www.forke.space/docs${canonical && canonical !== 'skill' ? '/' + canonical : ''}>; rel="canonical"`,
     },
   })
 }

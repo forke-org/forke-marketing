@@ -24,7 +24,7 @@ import { LangLogo } from './LangLogo'
 import { Demo } from './demos'
 import { PromptGrid } from './PromptGrid'
 
-/** Inline markdown: `code`, **bold**, *italic*, [links](/docs-demo/…) and <kbd>keys</kbd>. */
+/** Inline markdown: `code`, **bold**, *italic*, [links](/docs/…) and <kbd>keys</kbd>. */
 export function Inline({ text }: { text: string }) {
   const out: React.ReactNode[] = []
   const re = /`([^`]+)`|\*\*(.+?)\*\*|\[([^\]]+)\]\(([^)\s]+)\)|<kbd>(.+?)<\/kbd>|(?<![\w*])\*([^*\s][^*]*?)\*(?!\w)/g
@@ -45,7 +45,7 @@ export function Inline({ text }: { text: string }) {
 }
 
 export function DocLink({ href, children, className }: { href: string; children: React.ReactNode; className?: string }) {
-  const external = /^https?:\/\//.test(href) && !href.startsWith('https://www.forke.space/docs-demo')
+  const external = /^https?:\/\//.test(href) && !href.startsWith('https://www.forke.space/docs')
   const cls = cn('docs-link', className)
   if (external)
     return (
@@ -198,7 +198,7 @@ async function BlockView({ block: b, index }: { block: Block; index: number }): 
         const renderCard = (g: (typeof LANGUAGE_GUIDES)[number]) => (
           <Link
             key={g.id}
-            href={`/docs-demo/mail/send-with-${g.id}`}
+            href={`/docs/mail/send-with-${g.id}`}
             className="group/l flex items-center gap-3 rounded-xl border border-white/[0.07] bg-white/[0.015] px-3.5 py-3 transition-all hover:-translate-y-0.5 hover:border-white/[0.14] hover:bg-white/[0.035]"
           >
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/[0.07] bg-[#121111]">

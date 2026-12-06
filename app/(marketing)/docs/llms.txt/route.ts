@@ -8,15 +8,10 @@
  * commercial license from Forke Inc. is strictly prohibited.
  */
 
-import { getDocsIndexMarkdown } from '../content'
+import { llmsIndex } from '@/lib/docs/agents'
 
 export const dynamic = 'force-static'
 
 export function GET() {
-  return new Response(getDocsIndexMarkdown(), {
-    headers: {
-      'Content-Type': 'text/plain; charset=utf-8',
-      'Cache-Control': 'public, max-age=3600',
-    },
-  })
+  return new Response(llmsIndex(), { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=300, s-maxage=3600' } })
 }

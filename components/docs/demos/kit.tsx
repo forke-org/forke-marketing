@@ -52,7 +52,7 @@ export function Stage({ w, h, children, className, label }: { w: number; h: numb
     return () => ro.disconnect()
   }, [w])
   return (
-    <div ref={box} role="img" aria-label={label} className={cn('docs-demo relative w-full overflow-hidden rounded-2xl border border-white/[0.08] bg-[radial-gradient(120%_120%_at_50%_0%,#1f1b18_0%,#121111_55%,#0e0d0d_100%)]', className)} style={{ height: h * scale + 2 }}>
+    <div ref={box} role="img" aria-label={label} className={cn('docs relative w-full overflow-hidden rounded-2xl border border-white/[0.08] bg-[radial-gradient(120%_120%_at_50%_0%,#1f1b18_0%,#121111_55%,#0e0d0d_100%)]', className)} style={{ height: h * scale + 2 }}>
       <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.35] [background-image:radial-gradient(rgba(255,255,255,0.06)_1px,transparent_1px)] [background-size:14px_14px]" />
       <div className="absolute top-0 left-1/2 origin-top" style={{ width: w, height: h, transform: `translateX(-50%) scale(${scale})` }}>
         {children}

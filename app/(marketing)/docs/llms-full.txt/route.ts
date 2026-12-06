@@ -8,15 +8,10 @@
  * commercial license from Forke Inc. is strictly prohibited.
  */
 
-import { ALL_ARTICLES, getArticleMarkdown, getDocsIndexMarkdown } from '../content'
+import { llmsFull } from '@/lib/docs/agents'
 
 export const dynamic = 'force-static'
 
 export function GET() {
-  return new Response([getDocsIndexMarkdown(), ...ALL_ARTICLES.map(({ slug }) => getArticleMarkdown(slug))].join('\n---\n\n'), {
-    headers: {
-      'Content-Type': 'text/plain; charset=utf-8',
-      'Cache-Control': 'public, max-age=3600',
-    },
-  })
+  return new Response(llmsFull(), { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=300, s-maxage=3600' } })
 }

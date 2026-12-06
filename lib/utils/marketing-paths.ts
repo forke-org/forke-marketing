@@ -86,7 +86,6 @@ const STATIC_MARKETING_PATHS = new Set([
   '/blogs',
   '/blog',
   '/docs',
-  '/docs-demo',
   '/forke-mail',
 ])
 
@@ -123,7 +122,7 @@ export function isPublicMarketingRoute(pathname: string): boolean {
     return slug.length > 0 && !slug.includes('/') && /^[a-zA-Z0-9_-]+$/.test(slug)
   }
 
-  if (/^\/docs-demo(?:\/[a-zA-Z0-9_-]+)+$/.test(cleanPath)) return true
+  if (/^\/docs(?:\/[a-zA-Z0-9_-]+)+$/.test(cleanPath)) return true
 
   // Allow documentation pages: /docs/:slug
   if (cleanPath.startsWith('/docs/')) {
