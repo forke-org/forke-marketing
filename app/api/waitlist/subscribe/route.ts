@@ -42,7 +42,8 @@ export async function POST(request: NextRequest) {
       .orderBy(desc(pageVisits.createdAt))
       .limit(1)
       .catch(() => []) : []
-    const channel = !consent ? 'direct' : attribution.source !== 'direct'
+    // Without analytics consent we don't know where someone came from; saying "direct" would pass a guess off as data.
+    const channel = !consent ? 'no_consent' : attribution.source !== 'direct'
       ? attribution.source
       : landing?.source && landing.source !== 'direct' ? landing.source : normalizeSource(source)
     const country = consent

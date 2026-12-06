@@ -331,3 +331,16 @@
 .docs-quiet-scroll::-webkit-scrollbar {
   display: none;
 }
+
+/* The cookie banner sits bottom-right on every Forke site; while Ask AI is open it moves clear of the panel. */
+html.docs-assistant-open .forke-cookie-panel {
+  top: max(1rem, env(safe-area-inset-top));
+  bottom: auto;
+}
+@media (min-width: 640px) {
+  html.docs-assistant-open .forke-cookie-panel {
+    top: auto;
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    right: calc(460px + 1rem);
+  }
+}

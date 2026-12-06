@@ -178,9 +178,15 @@ export function detectBot(
     if (regex.test(ua)) return { isBot: true, category: 'malicious_scanner', name }
   }
 
-  // 9. General fallback bot pattern
-  if (/\bbot\b|crawl|spider|slurp|monitor/i.test(ua)) {
+  // 9. General fallback bot pattern. "bot" also counts glued to a name (MJ12bot/, SemrushBot;).
+  if (/\bbot\b|bot[/;)\s]|bot$|crawl|spider|slurp|monitor|scraper|checker|radar|lightpanda|google-lens|grid-station/i.test(ua)) {
     return { isBot: true, category: 'search_engine', name: 'Generic Crawler' }
+  }
+
+  // Every real browser names its platform in parentheses ("Mozilla/5.0 (Windows NT 10.0; ...)").
+  // "Mozilla/5.0" alone or "Mozilla/5.0 Chrome/145.0.0.0" is a script pretending to be one.
+  if (/^mozilla\/\d/i.test(ua) && !ua.includes('(')) {
+    return { isBot: true, category: 'malicious_scanner', name: 'Bare User-Agent' }
   }
 
   // 10. A browser version far older than anyone runs

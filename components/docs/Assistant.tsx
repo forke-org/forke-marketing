@@ -217,6 +217,9 @@ export function Assistant({
 
   useEffect(() => {
     if (open) setTimeout(() => field.current?.focus(), 60)
+    // lets the shared cookie banner step out of the panel's way (see docs.css)
+    document.documentElement.classList.toggle('docs-assistant-open', open)
+    return () => document.documentElement.classList.remove('docs-assistant-open')
   }, [open])
   useEffect(() => {
     scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: 'smooth' })
