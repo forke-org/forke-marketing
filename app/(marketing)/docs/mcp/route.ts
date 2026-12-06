@@ -13,7 +13,7 @@ import { markdownFor, searchDocs } from '@/lib/docs/agents'
 
 /**
  * A read-only MCP server for these docs (JSON-RPC over Streamable HTTP, JSON responses, no sign-in).
- * Add https://www.forke.space/docs-demo/mcp to an AI app and it can search and read every page.
+ * Add https://www.forke.space/docs/mcp to an AI app and it can search and read every page.
  */
 
 const PROTOCOLS = ['2025-06-18', '2025-03-26', '2024-11-05']
@@ -30,7 +30,7 @@ const TOOLS = [
     name: 'read_page',
     title: 'Read a docs page',
     description: 'The full markdown of one docs page, with code samples. Use a path from search_docs or list_pages, such as "mail/quickstart" or "mail/api/emails/send".',
-    inputSchema: { type: 'object', properties: { path: { type: 'string', description: 'The page path, without /docs-demo/' } }, required: ['path'] },
+    inputSchema: { type: 'object', properties: { path: { type: 'string', description: 'The page path, without /docs/' } }, required: ['path'] },
     annotations: { readOnlyHint: true },
   },
   {
@@ -61,7 +61,7 @@ function call(name: string, args: Record<string, unknown>) {
     return text(hits.map((h) => `- ${h.title} (path: ${h.path})\n  ${h.section}. ${h.description}`).join('\n'))
   }
   if (name === 'read_page') {
-    const path = String(args.path ?? '').replace(/^\/?docs-demo\/?/, '').replace(/^\/|\/$|\.md$/g, '')
+    const path = String(args.path ?? '').replace(/^\/?docs\/?/, '').replace(/^\/|\/$|\.md$/g, '')
     const md = markdownFor(path)
     return md ? text(md) : text(`No page at "${path}". Use search_docs or list_pages to find the right path.`, true)
   }
@@ -116,7 +116,7 @@ export async function POST(request: Request) {
 
 export function GET() {
   return new Response(
-    'Forke Docs MCP server. Add https://www.forke.space/docs-demo/mcp to your AI app as a remote MCP server (Streamable HTTP, no sign-in). Tools: search_docs, read_page, list_pages.\n',
+    'Forke Docs MCP server. Add https://www.forke.space/docs/mcp to your AI app as a remote MCP server (Streamable HTTP, no sign-in). Tools: search_docs, read_page, list_pages.\n',
     { status: 405, headers: { ...CORS, Allow: 'POST, OPTIONS', 'Content-Type': 'text/plain; charset=utf-8' } },
   )
 }

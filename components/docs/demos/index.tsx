@@ -15,7 +15,7 @@ import { useEffect, useRef, useState } from 'react'
 
 /** Demos by name, loaded only on the pages that use them. Markdown: ::demo{name="cli"} */
 
-const placeholder = () => <div className="docs-demo aspect-[760/420] w-full rounded-2xl border border-white/[0.08] bg-[#121111]" />
+const placeholder = () => <div className="docs aspect-[760/420] w-full rounded-2xl border border-white/[0.08] bg-[#121111]" />
 const mail = (k: keyof typeof import('./mail')) => dynamic(() => import('./mail').then((m) => m[k] as React.ComponentType), { loading: placeholder })
 const forke = (k: keyof typeof import('./forke')) => dynamic(() => import('./forke').then((m) => m[k] as React.ComponentType), { loading: placeholder })
 const MailVideo = dynamic(() => import('@/components/landing/MailVideo'), { loading: placeholder })
@@ -31,7 +31,7 @@ function DashboardFilm() {
     return () => io.disconnect()
   }, [])
   return (
-    <div ref={ref} role="img" aria-label="The Forke Mail dashboard: sending a test email, watching its timeline and verifying a domain" className="docs-demo relative aspect-[1440/900] w-full overflow-hidden rounded-2xl border border-white/[0.08] bg-[#151414]">
+    <div ref={ref} role="img" aria-label="The Forke Mail dashboard: sending a test email, watching its timeline and verifying a domain" className="docs relative aspect-[1440/900] w-full overflow-hidden rounded-2xl border border-white/[0.08] bg-[#151414]">
       <MailVideo active={active} />
     </div>
   )

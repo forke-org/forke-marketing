@@ -51,13 +51,13 @@ function PrevNext({ path, updated }: { path: string; updated?: string }) {
     <footer className="mt-16 border-t border-white/[0.06] pt-8">
       <div className="grid gap-3 sm:grid-cols-2">
         {prev ? (
-          <Link href={`/docs-demo/${prev.path}`} className="group rounded-xl border border-white/[0.07] px-4 py-3.5 transition-colors hover:border-white/[0.14] hover:bg-white/[0.02]">
+          <Link href={`/docs/${prev.path}`} className="group rounded-xl border border-white/[0.07] px-4 py-3.5 transition-colors hover:border-white/[0.14] hover:bg-white/[0.02]">
             <span className="flex items-center gap-1.5 text-[12px] text-white/40"><ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />Previous</span>
             <span className="mt-1 block text-[14px] font-medium text-white/90">{prev.title}</span>
           </Link>
         ) : <span />}
         {next ? (
-          <Link href={`/docs-demo/${next.path}`} className="group rounded-xl border border-white/[0.07] px-4 py-3.5 text-right transition-colors hover:border-white/[0.14] hover:bg-white/[0.02]">
+          <Link href={`/docs/${next.path}`} className="group rounded-xl border border-white/[0.07] px-4 py-3.5 text-right transition-colors hover:border-white/[0.14] hover:bg-white/[0.02]">
             <span className="flex items-center justify-end gap-1.5 text-[12px] text-white/40">Next<ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" /></span>
             <span className="mt-1 block text-[14px] font-medium text-white/90">{next.title}</span>
           </Link>
@@ -103,7 +103,7 @@ export async function ArticleView({ page }: { page: DocPage }) {
       <aside className="docs-scroll sticky top-[100px] hidden h-[calc(100vh-100px)] w-[240px] shrink-0 overflow-y-auto py-10 pr-6 xl:block">
         <Toc items={page.toc} />
         <div className="mt-8 rounded-xl border border-white/[0.06] bg-white/[0.015] p-3.5 text-[12px] leading-relaxed text-white/45">
-          <span className="font-medium text-white/70">Using an AI agent?</span> Every page is also plain markdown: add <code className="docs-inline-code">.md</code> to the address, or connect the <Link href="/docs-demo/agents/docs-for-agents" className="docs-link">docs MCP server</Link>.
+          <span className="font-medium text-white/70">Using an AI agent?</span> Every page is also plain markdown: add <code className="docs-inline-code">.md</code> to the address, or connect the <Link href="/docs/agents/docs-for-agents" className="docs-link">docs MCP server</Link>.
         </div>
       </aside>
     </div>
@@ -168,12 +168,12 @@ export async function ApiView({ page }: { page: DocPage }) {
               <KeyRound className="h-3 w-3" />{e.access === 'any' ? 'Any API key' : 'Full-access API key'}
             </span>
             {e.tool ? (
-              <Link href={`/docs-demo/agents/tools#tool-${e.tool}`} className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] px-2.5 py-1 text-white/55 hover:border-white/[0.16] hover:text-white">
+              <Link href={`/docs/agents/tools#tool-${e.tool}`} className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] px-2.5 py-1 text-white/55 hover:border-white/[0.16] hover:text-white">
                 <Wrench className="h-3 w-3" />Agent tool <code className="font-mono text-white/80">{e.tool}</code>
               </Link>
             ) : null}
             {e.cli ? (
-              <Link href="/docs-demo/agents/cli-commands" className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] px-2.5 py-1 text-white/55 hover:border-white/[0.16] hover:text-white">
+              <Link href="/docs/agents/cli-commands" className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] px-2.5 py-1 text-white/55 hover:border-white/[0.16] hover:text-white">
                 <Terminal className="h-3 w-3" />CLI
               </Link>
             ) : null}
@@ -202,7 +202,7 @@ export async function ApiView({ page }: { page: DocPage }) {
                   </li>
                 ))}
               </ul>
-              <p className="mt-3 text-[12.5px] text-white/40">Any endpoint can also answer <code className="docs-inline-code">401 unauthorized</code>, <code className="docs-inline-code">403 insufficient_scope</code> or <code className="docs-inline-code">429 rate_limited</code>. See <Link href="/docs-demo/mail/api/errors" className="docs-link">Errors</Link>.</p>
+              <p className="mt-3 text-[12.5px] text-white/40">Any endpoint can also answer <code className="docs-inline-code">401 unauthorized</code>, <code className="docs-inline-code">403 insufficient_scope</code> or <code className="docs-inline-code">429 rate_limited</code>. See <Link href="/docs/mail/api/errors" className="docs-link">Errors</Link>.</p>
             </section>
           ) : null}
           <PrevNext path={page.path} />

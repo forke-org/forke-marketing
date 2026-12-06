@@ -139,9 +139,9 @@ export const API_GROUPS: ApiGroup[] = [
         path: '/api/transactional',
         summary: 'Send one transactional email: a receipt, a sign-in link, a notification. Write the content inline, or send a saved template with data.',
         details:
-          'The email is accepted straight away and sent in the background, so the answer comes back with status `queued`. Follow it with [Get an email](/docs-demo/mail/api/emails/get) or a [webhook](/docs-demo/mail/webhooks).\n\nWith a test key (`fm_test_…`) everything is checked exactly the same, the email is stored with status `test`, and nothing is delivered.',
+          'The email is accepted straight away and sent in the background, so the answer comes back with status `queued`. Follow it with [Get an email](/docs/mail/api/emails/get) or a [webhook](/docs/mail/webhooks).\n\nWith a test key (`fm_test_…`) everything is checked exactly the same, the email is stored with status `test`, and nothing is delivered.',
         access: 'any',
-        headers: [{ name: 'Idempotency-Key', type: 'string', description: 'Any unique string up to 256 printable characters, such as `receipt/A1042`. Sending again with the same key and the same body returns the first email instead of sending twice, for 24 hours. See [Retries & idempotency](/docs-demo/mail/idempotency).' }],
+        headers: [{ name: 'Idempotency-Key', type: 'string', description: 'Any unique string up to 256 printable characters, such as `receipt/A1042`. Sending again with the same key and the same body returns the first email instead of sending twice, for 24 hours. See [Retries & idempotency](/docs/mail/idempotency).' }],
         body: [
           { name: 'to', type: 'string', required: true, description: 'The recipient\'s email address. One recipient per request.' },
           { name: 'from_address', type: 'string', required: true, description: 'The sender address. It must be on a verified domain in this project (any address works with a test key).' },
@@ -240,7 +240,7 @@ export const API_GROUPS: ApiGroup[] = [
         method: 'POST',
         path: '/api/emails',
         summary: 'The smallest possible send: `from`, `to`, `subject` and a body. Every call needs an `Idempotency-Key`.',
-        details: 'Use this from scripts and tiny services that only ever send one kind of email. For names, reply-to, templates, tags and tracking, use [Send an email](/docs-demo/mail/api/emails/send).',
+        details: 'Use this from scripts and tiny services that only ever send one kind of email. For names, reply-to, templates, tags and tracking, use [Send an email](/docs/mail/api/emails/send).',
         access: 'any',
         headers: [{ name: 'Idempotency-Key', type: 'string', required: true, description: 'Required here. Up to 128 printable characters.' }],
         body: [
@@ -267,7 +267,7 @@ export const API_GROUPS: ApiGroup[] = [
         details:
           '`from` takes the `Name <address>` form, `to` and `reply_to` take a string or a list, and `tags` is a list of `{name, value}`. One recipient per request: `cc`, `bcc`, `attachments`, custom `headers` and `scheduled_at` are refused with a clear error instead of being dropped.\n\nErrors on these Resend-style endpoints use Resend\'s shape too: `{"statusCode": 422, "name": "validation_error", "message": "cc_and_bcc_not_supported"}`.',
         access: 'any',
-        headers: [{ name: 'Idempotency-Key', type: 'string', description: 'Optional, same rules as [Send an email](/docs-demo/mail/api/emails/send).' }],
+        headers: [{ name: 'Idempotency-Key', type: 'string', description: 'Optional, same rules as [Send an email](/docs/mail/api/emails/send).' }],
         body: [
           { name: 'from', type: 'string', required: true, description: '`Acme <hi@acme.com>` or just the address.' },
           { name: 'to', type: 'string | string[]', required: true, description: 'Exactly one address.' },
@@ -629,7 +629,7 @@ export const API_GROUPS: ApiGroup[] = [
         title: 'Create a segment',
         method: 'POST',
         path: '/api/segments',
-        summary: 'Save an audience from rules. See [Segments](/docs-demo/mail/segments) for every field and operator.',
+        summary: 'Save an audience from rules. See [Segments](/docs/mail/segments) for every field and operator.',
         access: 'full',
         body: [
           { name: 'name', type: 'string', required: true, description: 'A name you\'ll recognise.' },
@@ -732,7 +732,7 @@ export const API_GROUPS: ApiGroup[] = [
         title: 'Create a broadcast',
         method: 'POST',
         path: '/api/forke-mail/broadcasts',
-        summary: 'Create a draft. Nothing is sent until you call [Send a broadcast](/docs-demo/mail/api/broadcasts/send).',
+        summary: 'Create a draft. Nothing is sent until you call [Send a broadcast](/docs/mail/api/broadcasts/send).',
         access: 'full',
         body: [
           { name: 'from', type: 'string', required: true, description: '`Acme <news@acme.com>` on a verified domain.' },
@@ -862,7 +862,7 @@ export const API_GROUPS: ApiGroup[] = [
         summary: 'Replace a workflow\'s settings and steps. People already in it continue from the step they are on.',
         access: 'full',
         pathParams: idParam('workflow'),
-        body: [{ name: '…', type: 'object', description: 'The same fields as [Create a workflow](/docs-demo/mail/api/workflows/create).' }],
+        body: [{ name: '…', type: 'object', description: 'The same fields as [Create a workflow](/docs/mail/api/workflows/create).' }],
         example: { method: 'PUT', path: `/api/workflows/${ID.workflow}`, body: { ...workflowBody, enabled: false } },
         response: { status: 200, body: { ...workflow, enabled: false } },
         errors: [notFound],
@@ -914,7 +914,7 @@ export const API_GROUPS: ApiGroup[] = [
         method: 'POST',
         path: '/api/webhooks',
         summary: 'Add an endpoint. The answer includes the signing secret, shown only this once.',
-        details: `Events you can choose: ${WEBHOOK_EVENTS}. See [Webhooks](/docs-demo/mail/webhooks) to verify signatures.`,
+        details: `Events you can choose: ${WEBHOOK_EVENTS}. See [Webhooks](/docs/mail/webhooks) to verify signatures.`,
         access: 'full',
         body: [
           { name: 'url', type: 'string', required: true, description: 'A public `https` URL.' },

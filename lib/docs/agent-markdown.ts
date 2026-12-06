@@ -14,7 +14,7 @@ import { LANGUAGE_GUIDES } from './languages'
 import { allSnippets, jsonText } from './snippets'
 
 /**
- * The markdown agents read: /docs-demo/<page>.md, llms-full.txt and the docs MCP server. Directives become plain
+ * The markdown agents read: /docs/<page>.md, llms-full.txt and the docs MCP server. Directives become plain
  * markdown, links become absolute, demos (which only make sense on screen) are dropped, and every API page
  * carries its parameters, all language samples, the response and the errors.
  */
@@ -50,12 +50,12 @@ export function apiPageMarkdown(group: ApiGroup, e: Endpoint, opts: { frontmatte
   parts.push(`### Response\n\n\`${e.response.status}\`${e.response.status === 204 ? ' with no body.' : ''}\n`)
   if (e.response.body !== null) parts.push(`\`\`\`json\n${jsonText(e.response.body)}\n\`\`\`\n`)
   if (e.response.note) parts.push(e.response.note + '\n')
-  if (e.errors?.length) parts.push(`### Errors\n\n| Status | Code | Meaning |\n| --- | --- | --- |\n${e.errors.map((x) => `| ${x.status} | \`${x.code}\` | ${x.meaning} |`).join('\n')}\n\nEvery endpoint can also answer \`401 unauthorized\`, \`403 insufficient_scope\` and \`429 rate_limited\`. See ${SITE}/docs-demo/mail/api/errors.\n`)
+  if (e.errors?.length) parts.push(`### Errors\n\n| Status | Code | Meaning |\n| --- | --- | --- |\n${e.errors.map((x) => `| ${x.status} | \`${x.code}\` | ${x.meaning} |`).join('\n')}\n\nEvery endpoint can also answer \`401 unauthorized\`, \`403 insufficient_scope\` and \`429 rate_limited\`. See ${SITE}/docs/mail/api/errors.\n`)
   return parts.join('\n')
 }
 
 function generated(name: string): string {
-  if (name === 'languages') return LANGUAGE_GUIDES.map((g) => `- [${g.name}](${SITE}/docs-demo/mail/send-with-${g.id})`).join('\n')
+  if (name === 'languages') return LANGUAGE_GUIDES.map((g) => `- [${g.name}](${SITE}/docs/mail/send-with-${g.id})`).join('\n')
   if (name === 'prompts') return PROMPTS.map((p) => `### ${p.title}\n\n${p.description} (MCP prompt name: \`${p.name}\`)\n\n\`\`\`text\n${p.text}\n\`\`\``).join('\n\n')
   if (name === 'tools') return `| Tool | What it does | Safety level |\n| --- | --- | --- |\n${TOOLS.map((t) => `| \`${t.name}\` | ${t.description.replace(/\|/g, '\\|')} | ${t.level} |`).join('\n')}`
   return ''
@@ -119,7 +119,7 @@ export function toAgentMarkdown(source: string): string {
 }
 
 export function pageAgentMarkdown(page: { path: string; meta: { title: string; description: string }; source: string; api?: { group: ApiGroup; endpoint: Endpoint } }): string {
-  const url = `${SITE}/docs-demo${page.path ? '/' + page.path : ''}`
+  const url = `${SITE}/docs${page.path ? '/' + page.path : ''}`
   const body = page.api ? toAgentMarkdown(apiPageMarkdown(page.api.group, page.api.endpoint)) : toAgentMarkdown(page.source)
-  return `# ${page.meta.title}\n\n> ${page.meta.description}\n\n${body}\n\n---\n\nSource: ${url}\nAll docs for agents: ${SITE}/docs-demo/llms.txt · Full text: ${SITE}/docs-demo/llms-full.txt · Search them over MCP: ${SITE}/docs-demo/mcp\n`
+  return `# ${page.meta.title}\n\n> ${page.meta.description}\n\n${body}\n\n---\n\nSource: ${url}\nAll docs for agents: ${SITE}/docs/llms.txt · Full text: ${SITE}/docs/llms-full.txt · Search them over MCP: ${SITE}/docs/mcp\n`
 }

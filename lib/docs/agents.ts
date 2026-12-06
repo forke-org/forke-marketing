@@ -8,17 +8,18 @@
  * commercial license from Forke Inc. is strictly prohibited.
  */
 
-import { ALL_ITEMS, TABS } from './nav'
+import { ALL_ITEMS, LEGACY, TABS } from './nav'
 import { getPage, searchIndex } from './load'
 import { pageAgentMarkdown, PROMPTS, SITE } from './agent-markdown'
 
 /** Everything served to agents: llms.txt, llms-full.txt, the skill file, and the text behind the docs MCP tools. */
 
-const pageUrl = (p: string) => `${SITE}/docs-demo${p ? '/' + p : ''}`
+const pageUrl = (p: string) => `${SITE}/docs${p ? '/' + p : ''}`
 
 export function markdownFor(path: string): string | null {
   if (path === 'skill') return skill()
-  const page = getPage(path)
+  // pages from the previous docs keep answering at their old addresses
+  const page = getPage(LEGACY[path] ?? path)
   if (!page && path === '') return llmsIndex()
   return page ? pageAgentMarkdown(page) : null
 }
@@ -30,10 +31,10 @@ export function llmsIndex(): string {
     '> Documentation for Forke (a marketplace where developers claim scoped coding tasks, ship them as pull requests through an AI-assisted review pipeline and get paid by UPI from escrow) and Forke Mail (an email API for developers and AI agents: transactional email, templates, contacts, events, workflows and broadcasts on Amazon SES, with an MCP server at https://mail.forke.space/mcp and a CLI).',
     '',
     'How to read these docs as an agent:',
-    `- Add \`.md\` to any page address for clean markdown, for example ${SITE}/docs-demo/mail/quickstart.md. Requests with \`Accept: text/markdown\` get markdown too.`,
-    `- ${SITE}/docs-demo/llms-full.txt is every page in one file.`,
-    `- ${SITE}/docs-demo/mcp is a docs MCP server (Streamable HTTP, no sign-in) with search_docs and read_page tools.`,
-    `- ${SITE}/docs-demo/skill.md is a ready-made agent skill for sending email with Forke Mail.`,
+    `- Add \`.md\` to any page address for clean markdown, for example ${SITE}/docs/mail/quickstart.md. Requests with \`Accept: text/markdown\` get markdown too.`,
+    `- ${SITE}/docs/llms-full.txt is every page in one file.`,
+    `- ${SITE}/docs/mcp is a docs MCP server (Streamable HTTP, no sign-in) with search_docs and read_page tools.`,
+    `- ${SITE}/docs/skill.md is a ready-made agent skill for sending email with Forke Mail.`,
     '- To act on a Forke Mail account (send, add domains, write templates), connect the product MCP server https://mail.forke.space/mcp instead; it signs in with OAuth and asks the user before anything risky.',
     '',
   ]
@@ -102,9 +103,9 @@ ${setup.text}
 
 ## Reference
 
-- Every endpoint, with examples in nine languages: ${SITE}/docs-demo/mail/api
-- Language guides: ${SITE}/docs-demo/mail/languages
-- All docs as one file: ${SITE}/docs-demo/llms-full.txt
+- Every endpoint, with examples in nine languages: ${SITE}/docs/mail/api
+- Language guides: ${SITE}/docs/mail/languages
+- All docs as one file: ${SITE}/docs/llms-full.txt
 `
 }
 

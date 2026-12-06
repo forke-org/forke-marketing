@@ -12,7 +12,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { CornerDownLeft, FileText, Hash, Search } from 'lucide-react'
+import { CornerDownLeft, FileText, Hash, MessagesSquare, Search } from 'lucide-react'
 import { cn } from '@/lib/utils/cn'
 import type { SearchEntry } from '@/lib/docs/load'
 import { MethodBadge } from './DocsShell'
@@ -65,7 +65,7 @@ function Highlight({ text, query }: { text: string; query: string }) {
   return <>{text.split(re).map((part, i) => (i % 2 ? <mark key={i} className="rounded-sm bg-accent/20 px-0.5 text-white">{part}</mark> : part))}</>
 }
 
-export function SearchDialog({ open, onClose, index }: { open: boolean; onClose: () => void; index: SearchEntry[] }) {
+export function SearchDialog({ open, onClose, index, onAsk }: { open: boolean; onClose: () => void; index: SearchEntry[]; onAsk?: (question: string) => void }) {
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
   const input = useRef<HTMLInputElement>(null)
@@ -89,7 +89,7 @@ export function SearchDialog({ open, onClose, index }: { open: boolean; onClose:
   const go = (h: Hit) => {
     onClose()
     const anchor = h.heading ? '#' + h.heading.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') : ''
-    router.push(`/docs-demo/${h.entry.path}${anchor}`)
+    router.push(`/docs/${h.entry.path}${anchor}`)
   }
 
   if (!open) return null
@@ -111,6 +111,9 @@ export function SearchDialog({ open, onClose, index }: { open: boolean; onClose:
               } else if (e.key === 'ArrowUp') {
                 e.preventDefault()
                 setActive((a) => Math.max(0, a - 1))
+              } else if (e.key === 'Enter' && onAsk && query.trim().length >= 2 && (e.metaKey || e.ctrlKey || !results.length)) {
+                e.preventDefault()
+                onAsk(query.trim())
               } else if (e.key === 'Enter' && results[active]) go(results[active])
             }}
             placeholder="Search Forke, Forke Mail, the API and the CLI…"
@@ -119,6 +122,19 @@ export function SearchDialog({ open, onClose, index }: { open: boolean; onClose:
           <kbd className="rounded border border-white/[0.1] px-1.5 py-px font-mono text-[10.5px] text-white/40">Esc</kbd>
         </div>
         <div ref={list} className="docs-scroll max-h-[min(60vh,480px)] overflow-y-auto p-2">
+          {onAsk && query.trim().length >= 2 ? (
+            <button
+              type="button"
+              onClick={() => onAsk(query.trim())}
+              className="mb-1 flex w-full items-center gap-3 rounded-xl border border-accent/20 bg-accent/[0.06] px-3 py-2.5 text-left transition-colors hover:border-accent/40"
+            >
+              <MessagesSquare className="h-4 w-4 shrink-0 text-accent-text" />
+              <span className="min-w-0 flex-1 truncate text-[13.5px] text-white/85">
+                Ask AI: <span className="text-white">{query.trim()}</span>
+              </span>
+              <kbd className="shrink-0 rounded border border-white/[0.1] px-1.5 py-px font-mono text-[10.5px] text-white/40">⌘↵</kbd>
+            </button>
+          ) : null}
           {!query.trim() ? <p className="px-3 pt-2 pb-1.5 text-[11.5px] font-medium text-white/35">Popular</p> : null}
           {results.length === 0 ? (
             <div className="px-4 py-10 text-center text-[13.5px] text-white/40">
@@ -151,7 +167,7 @@ export function SearchDialog({ open, onClose, index }: { open: boolean; onClose:
         <div className="flex items-center gap-4 border-t border-white/[0.06] px-4 py-2.5 text-[11px] text-white/35">
           <span className="flex items-center gap-1"><kbd className="docs-kbd">↑</kbd><kbd className="docs-kbd">↓</kbd> to move</span>
           <span className="flex items-center gap-1"><kbd className="docs-kbd"><CornerDownLeft className="h-2.5 w-2.5" /></kbd> to open</span>
-          <span className="ml-auto">Agents: <a href="/docs-demo/llms.txt" className="text-white/55 hover:text-white">llms.txt</a> · <a href="/docs-demo/agents/docs-for-agents" onClick={onClose} className="text-white/55 hover:text-white">docs MCP</a></span>
+          <span className="ml-auto">Agents: <a href="/docs/llms.txt" className="text-white/55 hover:text-white">llms.txt</a> · <a href="/docs/agents/docs-for-agents" onClick={onClose} className="text-white/55 hover:text-white">docs MCP</a></span>
         </div>
       </div>
     </div>

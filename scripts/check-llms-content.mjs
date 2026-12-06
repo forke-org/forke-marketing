@@ -8,7 +8,7 @@ const changed = execFileSync('git', ['diff', '--name-only', '-z', base, 'HEAD'],
 const publicFrontend = changed.filter((file) => {
   if (!/\.(tsx|md|mdx)$/.test(file)) return false
   if (/^app\/\(marketing\)\/(docs|blogs|changelog)(\/|$)/.test(file)) return false
-  if (/^app\/\(marketing\)\/(docs-demo|doc-designs)(\/|$)/.test(file)) return false
+  if (/^app\/\(marketing\)\/(docs|doc-designs)(\/|$)/.test(file)) return false
   return /^app\/\(marketing\)\//.test(file)
     || /^app\/(privacy|terms|refund|waitlist)\//.test(file)
     || /^components\/(landing|legal)\//.test(file)

@@ -51,7 +51,7 @@ function sourceFor(p: string): { source: string; api?: { group: ApiGroup; endpoi
 }
 
 export const getPage = cache((p: string): DocPage | null => {
-  const clean = p.replace(/^\/+|\/+$/g, '').replace(/^docs-demo\/?/, '')
+  const clean = p.replace(/^\/+|\/+$/g, '').replace(/^docs\/?/, '')
   const found = sourceFor(clean)
   if (!found) return null
   const { meta, body } = frontmatter(found.source)

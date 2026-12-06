@@ -6,7 +6,8 @@
 import TurndownService from 'turndown'
 import { getPublishedBlogCorpus } from '@/lib/blog-actions'
 import { getPublishedChangelogs } from '@/lib/actions/changelog-actions'
-import { ALL_ARTICLES, getArticleMarkdown } from '@/app/(marketing)/docs/content'
+import { ALL_ITEMS } from '@/lib/docs/nav'
+import { getPage } from '@/lib/docs/load'
 
 export async function getPublishedCorpus() {
   const published = await Promise.all([getPublishedBlogCorpus(), getPublishedChangelogs({ strict: true })])
@@ -48,16 +49,19 @@ ${fixes}
 `
   }).join('\n---\n\n')
 
-  const docsSection = ALL_ARTICLES
-    .map((a) => {
-      const md = getArticleMarkdown(a.slug)
-      return `### ${a.title}
-- URL: https://www.forke.space/docs/${a.slug}
-- Description: ${a.description}
+  const docsSection = ALL_ITEMS
+    .map((item) => {
+      const page = getPage(item.path)
+      if (!page) return null
+      return `### ${page.meta.title || item.title}
+- URL: https://www.forke.space/docs/${item.path}
+- Section: ${item.group}
+- Description: ${page.meta.description ?? ''}
 
-${md || ''}
+${page.source.trim()}
 `
     })
+    .filter(Boolean)
     .join('\n---\n\n')
 
   const content = `# Forke Platform: Full Documentation for LLMs (forke.space)

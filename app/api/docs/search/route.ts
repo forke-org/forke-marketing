@@ -2,6 +2,46 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 
+const MAX_BODY = 24_576
+const MAX_TURNS = 8
+const MAX_TURN_CHARS = 2000
+
+type Turn = { role: 'user' | 'assistant'; content: string }
+
+const backendURL = () => new URL('/api/v1/docs/search', process.env.DOCS_SEARCH_BACKEND_URL || 'http://127.0.0.1:8080')
+
+export async function GET() {
+  const token = process.env.DOCS_SEARCH_TOKEN
+  let enabled = false
+  if (token) {
+    try {
+      const response = await fetch(backendURL(), {
+        headers: { Authorization: 'Bearer ' + token },
+        cache: 'no-store',
+        redirect: 'error',
+        signal: AbortSignal.timeout(3000),
+      })
+      enabled = response.ok && (await response.json()).ready === true
+    } catch {
+      enabled = false
+    }
+  }
+  return NextResponse.json({ enabled }, { headers: { 'Cache-Control': 'no-store' } })
+}
+
+function cleanHistory(value: unknown): Turn[] | null {
+  if (value === undefined) return []
+  if (!Array.isArray(value) || value.length > MAX_TURNS * 2) return null
+  const turns: Turn[] = []
+  for (const item of value.slice(-MAX_TURNS)) {
+    const role = item?.role
+    const content = typeof item?.content === 'string' ? item.content.trim() : ''
+    if ((role !== 'user' && role !== 'assistant') || !content) return null
+    turns.push({ role, content: content.slice(0, MAX_TURN_CHARS) })
+  }
+  return turns
+}
+
 export async function POST(request: NextRequest) {
   const token = process.env.DOCS_SEARCH_TOKEN
   if (!token) return NextResponse.json({ error: 'search_unavailable' }, { status: 503 })
@@ -22,7 +62,7 @@ export async function POST(request: NextRequest) {
       const { done, value } = await reader.read()
       if (done) break
       bytes += value.byteLength
-      if (bytes > 8192) {
+      if (bytes > MAX_BODY) {
         await reader.cancel()
         return NextResponse.json({ error: 'invalid_query' }, { status: 413 })
       }
@@ -31,16 +71,18 @@ export async function POST(request: NextRequest) {
     body += decoder.decode()
     const input = JSON.parse(body)
     const query = typeof input?.query === 'string' ? input.query.trim() : ''
-    if (query.length < 3 || query.length > 600) {
+    const history = cleanHistory(input?.history)
+    const page = typeof input?.page === 'string' && /^[a-z0-9/-]{0,120}$/.test(input.page) ? input.page : ''
+    if (query.length < 2 || query.length > 600 || !history) {
       return NextResponse.json({ error: 'invalid_query' }, { status: 400 })
     }
-    const upstream = await fetch(new URL('/api/v1/docs/search', process.env.DOCS_SEARCH_BACKEND_URL || 'http://127.0.0.1:8080'), {
+    const upstream = await fetch(backendURL(), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
-      body: JSON.stringify({ query }),
+      body: JSON.stringify({ query, history, page }),
       cache: 'no-store',
       redirect: 'error',
-      signal: AbortSignal.any([request.signal, AbortSignal.timeout(14_000)]),
+      signal: AbortSignal.any([request.signal, AbortSignal.timeout(34_000)]),
     })
     if (!upstream.ok) {
       const status = upstream.status === 429 ? 429 : 503

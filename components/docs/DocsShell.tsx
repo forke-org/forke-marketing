@@ -10,19 +10,20 @@
  * commercial license from Forke Inc. is strictly prohibited.
  */
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { ArrowUpRight, Menu, Search, X } from 'lucide-react'
+import { ArrowUpRight, Menu, MessagesSquare, Search, X } from 'lucide-react'
 import { cn } from '@/lib/utils/cn'
 import { TABS, tabFor, type Tab } from '@/lib/docs/nav'
 import type { SearchEntry } from '@/lib/docs/load'
 import { DocIcon } from './Icon'
 import { hasLogo } from './LangLogo'
 import { SearchDialog } from './SearchDialog'
+import { Assistant, useAssistantAvailable } from './Assistant'
 
-const pathOf = (pathname: string) => pathname.replace(/^\/docs-demo\/?/, '').replace(/\/$/, '')
-const href = (p: string) => (p ? `/docs-demo/${p}` : '/docs-demo')
+const pathOf = (pathname: string) => pathname.replace(/^\/docs\/?/, '').replace(/\/$/, '')
+const href = (p: string) => (p ? `/docs/${p}` : '/docs')
 
 export const METHOD_TONE: Record<string, string> = {
   GET: 'text-emerald-300 bg-emerald-400/10',
@@ -42,6 +43,10 @@ export default function DocsShell({ index, children }: { index: SearchEntry[]; c
   const tab = tabFor(current)
   const [drawer, setDrawer] = useState(false)
   const [search, setSearch] = useState(false)
+  const [assistant, setAssistant] = useState(false)
+  const [question, setQuestion] = useState<string | null>(null)
+  const canAsk = useAssistantAvailable()
+  const consumed = useCallback(() => setQuestion(null), [])
 
   useEffect(() => setDrawer(false), [pathname])
   useEffect(() => {
@@ -49,6 +54,10 @@ export default function DocsShell({ index, children }: { index: SearchEntry[]; c
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault()
         setSearch((s) => !s)
+      } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'i' && canAsk) {
+        e.preventDefault()
+        setSearch(false)
+        setAssistant((a) => !a)
       } else if (e.key === '/' && !(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)) {
         e.preventDefault()
         setSearch(true)
@@ -56,7 +65,7 @@ export default function DocsShell({ index, children }: { index: SearchEntry[]; c
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [])
+  }, [canAsk])
   useEffect(() => {
     document.body.style.overflow = drawer ? 'hidden' : ''
     return () => {
@@ -76,7 +85,7 @@ export default function DocsShell({ index, children }: { index: SearchEntry[]; c
               forke<span className="text-accent">*</span>
             </Link>
             <span aria-hidden className="h-4 w-px bg-white/[0.14]" />
-            <Link href="/docs-demo" className="text-[14px] font-medium text-white/80 hover:text-white">Docs</Link>
+            <Link href="/docs" className="text-[14px] font-medium text-white/80 hover:text-white">Docs</Link>
           </div>
           <button onClick={() => setSearch(true)} className="mx-auto hidden h-9 w-full max-w-[420px] items-center gap-2.5 rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 text-[13px] text-white/40 transition-colors hover:border-white/[0.14] hover:bg-white/[0.05] hover:text-white/60 md:flex">
             <Search className="h-3.5 w-3.5" />
@@ -84,6 +93,21 @@ export default function DocsShell({ index, children }: { index: SearchEntry[]; c
             <kbd className="ml-auto rounded border border-white/[0.1] bg-white/[0.04] px-1.5 py-px font-mono text-[10.5px] text-white/40">⌘K</kbd>
           </button>
           <div className="ml-auto flex items-center gap-1.5 md:ml-0">
+            {canAsk && (
+              <button
+                onClick={() => setAssistant((a) => !a)}
+                aria-label="Ask AI"
+                aria-expanded={assistant}
+                className={cn(
+                  'flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-[13px] transition-colors',
+                  assistant ? 'border-accent/40 bg-accent/10 text-accent-text' : 'border-white/[0.1] text-white/70 hover:border-white/[0.18] hover:text-white',
+                )}
+              >
+                <MessagesSquare className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Ask AI</span>
+                <kbd className="hidden rounded border border-white/[0.1] px-1 font-mono text-[10px] text-white/35 lg:inline">⌘I</kbd>
+              </button>
+            )}
             <button onClick={() => setSearch(true)} aria-label="Search" className="flex h-9 w-9 items-center justify-center rounded-lg text-white/60 hover:bg-white/[0.05] md:hidden">
               <Search className="h-4 w-4" />
             </button>
@@ -131,7 +155,23 @@ export default function DocsShell({ index, children }: { index: SearchEntry[]; c
         </div>
       </div>
 
-      <SearchDialog open={search} onClose={() => setSearch(false)} index={index} />
+      <SearchDialog
+        open={search}
+        onClose={() => setSearch(false)}
+        index={index}
+        onAsk={
+          canAsk
+            ? (q) => {
+                setSearch(false)
+                setQuestion(q)
+                setAssistant(true)
+              }
+            : undefined
+        }
+      />
+      {canAsk && (
+        <Assistant open={assistant} onClose={() => setAssistant(false)} index={index} page={current} tab={tab.id} pending={question} onConsumed={consumed} />
+      )}
     </div>
   )
 }

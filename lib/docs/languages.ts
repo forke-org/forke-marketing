@@ -288,7 +288,7 @@ description: Send your first email from ${g.name} with Forke Mail in a few minut
 This guide sends a real email from ${g.name}: first with inline HTML, then with a saved template. Every example uses Forke Mail's HTTP API directly, so there's no SDK to install or keep up to date.
 
 > [!NOTE]
-> You need a Forke Mail account and an API key. A **test key** (\`fm_test_…\`) works for this whole guide: emails are checked and stored but never delivered, and any from address works. Switch to a **live key** and a [verified domain](/docs-demo/mail/domains) when you're ready to send for real.
+> You need a Forke Mail account and an API key. A **test key** (\`fm_test_…\`) works for this whole guide: emails are checked and stored but never delivered, and any from address works. Switch to a **live key** and a [verified domain](/docs/mail/domains) when you're ready to send for real.
 
 :::steps
 
@@ -314,7 +314,7 @@ A successful call answers \`202 Accepted\` with the email and \`"status": "queue
 
 ### Send a template instead
 
-Saved [templates](/docs-demo/mail/templates) keep the wording out of your code. Send one by name with the values it needs:
+Saved [templates](/docs/mail/templates) keep the wording out of your code. Send one by name with the values it needs:
 
 \`\`\`${g.fence}
 ${g.template}
@@ -331,23 +331,23 @@ Errors come back as JSON with a status code, like \`{"error": "from_domain_not_v
 | \`401\` | \`unauthorized\` | The key is missing, mistyped or revoked. |
 | \`402\` | \`trial_quota_exceeded\` | Out of credits. Add credits in the dashboard. |
 | \`409\` | \`idempotency_key_reused\` | The same key was used with a different body. Use a new key per email. |
-| \`422\` | \`from_domain_not_verified\` | Send from an address on a [verified domain](/docs-demo/mail/domains). |
+| \`422\` | \`from_domain_not_verified\` | Send from an address on a [verified domain](/docs/mail/domains). |
 | \`422\` | \`recipient_suppressed\` | This address bounced or complained before. Don't retry. |
 | \`429\` | \`rate_limited\`, \`daily_limit_reached\` | Wait and retry later. |
 
-Every code is listed in [Errors](/docs-demo/mail/api/errors).
+Every code is listed in [Errors](/docs/mail/api/errors).
 
 ## Retry safely
 
-Networks fail. Send an \`Idempotency-Key\` header (the examples use \`welcome/<user id>\`) and you can retry the same request as often as you like: Forke Mail sends the email once and returns the same answer for 24 hours. More in [Retries & idempotency](/docs-demo/mail/idempotency).
+Networks fail. Send an \`Idempotency-Key\` header (the examples use \`welcome/<user id>\`) and you can retry the same request as often as you like: Forke Mail sends the email once and returns the same answer for 24 hours. More in [Retries & idempotency](/docs/mail/idempotency).
 
 ## Next steps
 
 :::cards
-- [Verify your domain](/docs-demo/mail/domains) — Send from your own domain with SPF, DKIM and DMARC. {icon=Globe}
-- [Templates](/docs-demo/mail/templates) — Variables, raw HTML blocks and the unsubscribe link. {icon=LayoutTemplate}
-- [Webhooks](/docs-demo/mail/webhooks) — Hear about deliveries, bounces and opens. {icon=Webhook}
-- [API reference](/docs-demo/mail/api/emails/send) — Every field of the send endpoint. {icon=Braces}
+- [Verify your domain](/docs/mail/domains) — Send from your own domain with SPF, DKIM and DMARC. {icon=Globe}
+- [Templates](/docs/mail/templates) — Variables, raw HTML blocks and the unsubscribe link. {icon=LayoutTemplate}
+- [Webhooks](/docs/mail/webhooks) — Hear about deliveries, bounces and opens. {icon=Webhook}
+- [API reference](/docs/mail/api/emails/send) — Every field of the send endpoint. {icon=Braces}
 :::
 `
 }

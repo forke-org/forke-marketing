@@ -15,7 +15,7 @@ import { allPaths, getPage } from '@/lib/docs/load'
 import { LEGACY } from '@/lib/docs/nav'
 import { ApiView, ArticleView } from '@/components/docs/PageViews'
 
-const OG = { url: '/docs-demo/img/docs-og.jpg', width: 1200, height: 630, alt: 'Forke Docs' }
+const OG = { url: '/docs/img/docs-og.jpg', width: 1200, height: 630, alt: 'Forke Docs' }
 
 type Props = { params: Promise<{ slug: string[] }> }
 
@@ -29,11 +29,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const path = (await params).slug.join('/')
   const page = getPage(path)
   if (!page) return {}
-  const url = `https://www.forke.space/docs-demo/${path}`
+  const url = `https://www.forke.space/docs/${path}`
   return {
     title: page.meta.title,
     description: page.meta.description,
-    alternates: { canonical: `/docs-demo/${path}`, types: { 'text/markdown': `/docs-demo/${path}.md` } },
+    alternates: { canonical: `/docs/${path}`, types: { 'text/markdown': `/docs/${path}.md` } },
     openGraph: { ...buildOpenGraph({ title: `${page.meta.title} · Forke Docs`, description: page.meta.description, url }), images: [OG] },
     twitter: { ...buildTwitter({ title: `${page.meta.title} · Forke Docs`, description: page.meta.description }), images: [OG.url] },
   }
@@ -41,7 +41,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function DocPage({ params }: Props) {
   const path = (await params).slug.join('/')
-  if (LEGACY[path]) permanentRedirect(`/docs-demo/${LEGACY[path]}`)
+  if (LEGACY[path]) permanentRedirect(`/docs/${LEGACY[path]}`)
   const page = getPage(path)
   if (!page) notFound()
   return page.api ? <ApiView page={page} /> : <ArticleView page={page} />

@@ -13,7 +13,7 @@ import { LANGUAGE_GUIDES } from './languages'
 
 /**
  * The docs information architecture: product tabs → sidebar groups → pages.
- * Every page lives at /docs-demo/<path> and its markdown at /docs-demo/<path>.md.
+ * Every page lives at /docs/<path> and its markdown at /docs/<path>.md.
  * Pages without a file in content/docs are generated (API reference, language guides).
  */
 

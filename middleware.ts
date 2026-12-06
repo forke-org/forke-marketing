@@ -204,21 +204,21 @@ async function fetchWaitlistStatus(origin: string): Promise<boolean> {
 const AGENT_UA = /(ChatGPT-User|Claude-User|Claude-Web|Perplexity-User|OAI-SearchBot|ClaudeBot|GPTBot|PerplexityBot|anthropic-ai|Cohere-ai|cursor|Google-Extended|meta-externalagent|Amazonbot|DuckAssistBot|MistralAI-User)/i
 
 /**
- * Docs for agents: /docs-demo/<page>.md, and any docs page requested with Accept: text/markdown or by an AI agent,
- * are answered with the page's markdown (served by /docs-demo/raw/<page>).
+ * Docs for agents: /docs/<page>.md, and any docs page requested with Accept: text/markdown or by an AI agent,
+ * are answered with the page's markdown (served by /docs/raw/<page>).
  */
 function docsForAgents(req: NextRequest, pathname: string): NextResponse | null {
-  if (pathname !== '/docs-demo' && pathname !== '/docs-demo.md' && !pathname.startsWith('/docs-demo/')) return null
-  if (/^\/docs-demo\/(raw|mcp|llms(-full)?\.txt|img)(\/|$)/.test(pathname)) return null
-  const md = pathname === '/docs-demo.md' ? '' : pathname.match(/^\/docs-demo\/(.+)\.md$/)?.[1]
+  if (pathname !== '/docs' && pathname !== '/docs.md' && !pathname.startsWith('/docs/')) return null
+  if (/^\/docs\/(raw|mcp|llms(-full)?\.txt|img)(\/|$)/.test(pathname)) return null
+  const md = pathname === '/docs.md' ? '' : pathname.match(/^\/docs\/(.+)\.md$/)?.[1]
   const accept = req.headers.get('accept') || ''
   const wantsMarkdown = /text\/markdown/.test(accept) && !/^text\/html/.test(accept)
   const isAgent = AGENT_UA.test(req.headers.get('user-agent') || '')
   if (md === undefined && !wantsMarkdown && !isAgent) return null
   if (md === undefined && pathname.includes('.')) return null
-  const page = md ?? pathname.replace(/^\/docs-demo\/?/, '').replace(/\/$/, '')
+  const page = md ?? pathname.replace(/^\/docs\/?/, '').replace(/\/$/, '')
   const url = req.nextUrl.clone()
-  url.pathname = `/docs-demo/raw${page ? '/' + page : ''}`
+  url.pathname = `/docs/raw${page ? '/' + page : ''}`
   const res = NextResponse.rewrite(url)
   res.headers.set('Vary', 'Accept, User-Agent')
   return res
