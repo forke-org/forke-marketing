@@ -21,6 +21,8 @@ import { DocIcon } from './Icon'
 import { hasLogo } from './LangLogo'
 import { SearchDialog } from './SearchDialog'
 import { Assistant, useAssistantAvailable } from './Assistant'
+import { useSession } from 'next-auth/react'
+import { dashboardUrl, useSiteOpen } from '@/components/landing/useWaitlisterView'
 
 const pathOf = (pathname: string) => pathname.replace(/^\/docs\/?/, '').replace(/\/$/, '')
 const href = (p: string) => (p ? `/docs/${p}` : '/docs')
@@ -112,9 +114,7 @@ export default function DocsShell({ index, children }: { index: SearchEntry[]; c
               <Search className="h-4 w-4" />
             </button>
             <a href="https://status.forke.space" target="_blank" rel="noopener noreferrer" className="hidden h-8 items-center rounded-lg px-3 text-[13px] text-white/55 transition-colors hover:bg-white/[0.05] hover:text-white sm:flex">Status</a>
-            <a href={tab.id === 'mail' || tab.id === 'api' || tab.id === 'agents' ? 'https://mail.forke.space' : 'https://dashboard.forke.space'} className="flex h-8 items-center gap-1 rounded-lg border border-white/[0.1] bg-white px-3 text-[13px] font-medium text-black transition-opacity hover:opacity-90">
-              Dashboard <ArrowUpRight className="h-3.5 w-3.5" />
-            </a>
+            <AccountButton mail={tab.id === 'mail' || tab.id === 'api' || tab.id === 'agents'} />
           </div>
         </div>
         <nav aria-label="Products" className="docs-scroll-x mx-auto hidden h-10 max-w-[1500px] items-end gap-1 overflow-x-auto px-4 sm:px-6 md:flex">
@@ -173,6 +173,36 @@ export default function DocsShell({ index, children }: { index: SearchEntry[]; c
         <Assistant open={assistant} onClose={() => setAssistant(false)} index={index} page={current} tab={tab.id} pending={question} onConsumed={consumed} />
       )}
     </div>
+  )
+}
+
+/**
+ * The header's account button, with the main site's rules: signed in gets Dashboard; while the
+ * waitlist is on (and the visitor hasn't unlocked the site at /checkout) it is Join the waitlist;
+ * once the site is open it is Sign in.
+ */
+function AccountButton({ mail }: { mail: boolean }) {
+  const { data: session } = useSession()
+  const open = useSiteOpen()
+  const box = 'flex h-8 shrink-0 items-center gap-1 rounded-lg border px-3 text-[13px] font-medium leading-none transition-colors'
+  if (session?.user) {
+    return (
+      <a href={mail ? 'https://mail.forke.space/' : `${dashboardUrl()}/dashboard`} className={cn(box, 'border-white/[0.1] bg-white text-black hover:opacity-90')}>
+        Dashboard <ArrowUpRight className="h-3.5 w-3.5" />
+      </a>
+    )
+  }
+  if (open) {
+    return (
+      <Link href="/signin" className={cn(box, 'border-white/[0.1] bg-white text-black hover:opacity-90')}>
+        Sign in
+      </Link>
+    )
+  }
+  return (
+    <Link href="/waitlist" data-track-cta="join-waitlist" className={cn(box, 'border-transparent bg-accent text-[#1a0a00] shadow-[0_1px_0_rgba(255,255,255,0.25)_inset] hover:bg-accent-hover')}>
+      Join the waitlist
+    </Link>
   )
 }
 
