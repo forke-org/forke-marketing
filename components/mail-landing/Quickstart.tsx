@@ -14,6 +14,7 @@ import { useState } from 'react'
 import { Check, Copy } from 'lucide-react'
 import { Reveal, Section, cn } from '@/components/landing/primitives'
 import { Kicker, SectionHeading } from './shared'
+import { ramp, useLoop, useVisible } from './anim'
 
 type Snippet = { id: string; label: string; file: string; code: string }
 
@@ -95,6 +96,60 @@ function highlight(code: string) {
   })
 }
 
+const EVENTS = [
+  { label: 'Queued', cls: 'text-white/60 border-white/[0.1]' },
+  { label: 'Sent', cls: 'text-sky-300 border-sky-400/25' },
+  { label: 'Delivered', cls: 'text-emerald-300 border-emerald-400/25' },
+  { label: 'Opened', cls: 'text-accent-text border-accent/30' },
+]
+
+/** Types the snippet out, then plays the email's life: queued, sent, delivered, opened. Remounts per tab. */
+function Playback({ code }: { code: string }) {
+  const [ref, visible] = useVisible<HTMLDivElement>()
+  const CPS = 260
+  const typedFor = (code.length / CPS) * 1000
+  const t = useLoop(typedFor + 9000, visible, typedFor + 6000)
+  const shown = code.slice(0, Math.floor((t / 1000) * CPS))
+  const doneAt = typedFor + 300
+  return (
+    <div ref={ref}>
+      <pre className="no-scrollbar relative min-h-[300px] overflow-x-auto p-5 font-mono text-[12.5px] leading-[1.75] text-white/80">
+        {/* invisible full copy keeps the height steady while the text types in */}
+        <code aria-hidden className="invisible block">{code}</code>
+        <code className="absolute inset-5">
+          {highlight(shown)}
+          {shown.length < code.length && <span className="animate-caret ml-px inline-block h-3.5 w-1.5 translate-y-0.5 bg-accent/80" />}
+        </code>
+        <span className="sr-only">{code}</span>
+      </pre>
+      <div className="border-t border-white/[0.07] bg-[#0f0e0e] px-5 py-3.5">
+        <div className="flex items-center justify-between font-mono text-[11px] text-white/35">
+          <span>Response</span>
+          <span style={{ opacity: ramp(t, doneAt, doneAt + 200) }}>
+            <span className="text-emerald-300">200 OK</span> · em_7Hq2kd91
+          </span>
+        </div>
+        <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+          {EVENTS.map((e, i) => {
+            const on = ramp(t, doneAt + 300 + i * 900, doneAt + 550 + i * 900)
+            return (
+              <span key={e.label} className="flex items-center gap-1.5">
+                {i > 0 && <span className="h-px w-4 bg-white/10" style={{ opacity: 0.3 + on * 0.7 }} />}
+                <span
+                  className={cn('rounded-full border px-2 py-0.5 font-mono text-[11px] transition-colors', on > 0.5 ? e.cls : 'border-white/[0.05] text-white/20')}
+                  style={{ transform: `scale(${0.94 + on * 0.06})` }}
+                >
+                  {e.label}
+                </span>
+              </span>
+            )
+          })}
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export default function Quickstart() {
   const [active, setActive] = useState('curl')
   const [copied, setCopied] = useState(false)
@@ -159,9 +214,7 @@ export default function Quickstart() {
                 </button>
               </div>
             </div>
-            <pre className="no-scrollbar min-h-[300px] overflow-x-auto p-5 font-mono text-[12.5px] leading-[1.75] text-white/80">
-              <code>{highlight(snippet.code)}</code>
-            </pre>
+            <Playback key={snippet.id} code={snippet.code} />
           </div>
         </Reveal>
       </div>

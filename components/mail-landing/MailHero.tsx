@@ -8,100 +8,89 @@
  * commercial license from Forke Inc. is strictly prohibited.
  */
 
-'use client'
-
 import { ArrowRight } from 'lucide-react'
-import { GeistMono } from 'geist/font/mono'
 import { HeroNav } from '@/components/landing/Navbar'
-import { BlurWords, GhostButton, Painting, useInView } from '@/components/landing/primitives'
-import GradientASCII from '@/components/landing/GradientASCII'
 import HeroFrame from '@/components/landing/HeroFrame'
-import MailVideo from '@/components/landing/MailVideo'
+import { BlurWords, GhostButton } from '@/components/landing/primitives'
 import { DOCS_URL, EARLY_ACCESS_URL, PrimaryLink } from './shared'
+import HeroFilm from './HeroFilm'
 
-const EMBER = ['#0d0503', '#3a1404', '#a03a02', '#FF7A00', '#FFA347', '#FFD9A8']
+/**
+ * The Forke Mail hero, in the main site's frame: it tucks into a rounded card on scroll, and the product rises
+ * out of its bottom edge. The piece on the right is the wordmark's asterisk, rendered in Blender as dark glass
+ * with a warm core, turning a sixth of a circle per loop.
+ */
+// the render's square edges fade into the page
+const FADE = 'radial-gradient(circle at 50% 50%, black 55%, transparent 72%)'
 
 export default function MailHero() {
-  const [ref, inView] = useInView<HTMLDivElement>(0.1)
   return (
     <div>
       <HeroFrame>
-        <GradientASCII
-          className="!absolute inset-0 -z-10"
-          colors={EMBER}
-          shape="horizon"
-          flipY
-          characters=" .:-=+*x#%@"
-          cellSize={15}
-          density={0.8}
-          glyphOpacity={0.85}
-          glow={0.4}
-          flicker={0.2}
-          softness={0.75}
-          scale={1}
-          flow={0.5}
-          speed={0.8}
-          gradientOpacity={0.8}
-          grain={0.07}
-          scrambleRadius={0.09}
-          clickEffect="wave"
-          fontFamily={GeistMono.style.fontFamily}
+        {/* a quiet backdrop: a fine grid fading out around the asterisk, and one warm light behind it */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 -z-10 opacity-60 [background-image:linear-gradient(rgba(255,255,255,0.035)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.035)_1px,transparent_1px)] [background-size:64px_64px] [mask-image:radial-gradient(ellipse_60%_55%_at_70%_38%,black,transparent_78%)]"
         />
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[50%] bg-gradient-to-b from-[#0b0604]/85 to-transparent" />
+        <div aria-hidden className="pointer-events-none absolute right-[2%] top-[6%] -z-10 h-[640px] w-[720px] rounded-full bg-[radial-gradient(closest-side,rgba(255,122,0,0.14),transparent)] blur-3xl" />
 
         <HeroNav />
 
-        <header className="relative px-6 pb-12 pt-14 text-center sm:pb-14 sm:pt-20">
-          <a
-            href={EARLY_ACCESS_URL}
-            className="animate-fade-up group mx-auto mb-7 inline-flex items-center gap-2 rounded-full border border-white/[0.12] bg-black/30 py-1 pl-1 pr-3 text-[12.5px] text-white/70 backdrop-blur-md transition-colors hover:border-accent/40 hover:text-white"
-          >
-            <span className="rounded-full bg-accent/15 px-2 py-0.5 font-mono text-[10.5px] uppercase tracking-[0.12em] text-accent-text">Early access</span>
-            forke<span className="-ml-1.5 text-accent">*</span> mail is opening up
-            <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
-          </a>
+        <div className="mx-auto grid w-full max-w-[1200px] items-center gap-4 px-6 pt-10 sm:px-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.92fr)] lg:pt-6">
+          <header className="relative z-10 text-center lg:text-left">
+            <p className="animate-fade-up mb-6 inline-flex items-center gap-2 rounded-full border border-white/[0.1] bg-white/[0.03] py-1 pl-1 pr-3 text-[12.5px] text-white/65">
+              <span className="rounded-full bg-accent/15 px-2 py-0.5 font-mono text-[10.5px] uppercase tracking-[0.12em] text-accent-text">Forke Mail</span>
+              Email API, SMTP, CLI and MCP
+            </p>
 
-          <h1 className="mx-auto max-w-[900px] text-[40px] font-medium leading-[1.04] tracking-[-0.035em] sm:text-[64px]">
-            <BlurWords text="Email for developers." className="block text-white" />
-            <BlurWords text="Every email, one simple plan." className="block text-white/45" delay={220} />
-          </h1>
+            <h1 className="text-[42px] font-medium leading-[1.03] tracking-[-0.04em] sm:text-[60px] lg:text-[68px]">
+              <BlurWords text="Email for developers," className="block text-white" />
+              <BlurWords text="and the agents they build with." className="block text-white/45" delay={200} />
+            </h1>
 
-          <p className="animate-fade-up mx-auto mt-6 max-w-[600px] text-[16px] leading-7 text-white/60 sm:text-[17px]" style={{ animationDelay: '420ms' }}>
-            Receipts, sign-in codes and newsletters from one API. Transactional email always skips the queue, broadcasts
-            share the same allowance, and your AI agents can run it for you.
-          </p>
+            <p className="animate-fade-up mx-auto mt-6 max-w-[540px] text-[16px] leading-7 text-white/60 sm:text-[17px] lg:mx-0" style={{ animationDelay: '380ms' }}>
+              Receipts, sign-in codes and newsletters from one API. Connect Claude, ChatGPT or Cursor and they can send,
+              track and fix your email too, asking you before anything real goes out.
+            </p>
 
-          <div className="animate-fade-up mt-9 flex flex-wrap items-center justify-center gap-3" style={{ animationDelay: '520ms' }}>
-            <PrimaryLink href={EARLY_ACCESS_URL}>Request early access</PrimaryLink>
-            <GhostButton href={DOCS_URL}>
-              Read the docs
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-            </GhostButton>
-          </div>
-
-          <p className="animate-fade-up mt-6 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[13px] text-white/45" style={{ animationDelay: '600ms' }}>
-            <span>3,000 emails a month free</span>
-            <span aria-hidden className="text-white/20">·</span>
-            <span>No card needed</span>
-            <span aria-hidden className="text-white/20">·</span>
-            <span>API, SMTP, CLI and MCP</span>
-          </p>
-        </header>
-
-        <div ref={ref} className="relative mx-auto w-full max-w-[1080px] px-4 pb-10 sm:px-8 sm:pb-14">
-          <Painting src="/paintings/ember-shore.webp" position="center 35%" className="rounded-[22px] border border-white/[0.08] p-3 sm:p-6">
-            <div className="float-layer overflow-hidden rounded-[14px] border border-white/[0.1] bg-[#151414] shadow-[0_40px_120px_-30px_rgba(0,0,0,0.9)]">
-              <div className="flex h-9 items-center gap-2 border-b border-white/[0.07] bg-[#1a1919] px-3.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
-                <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
-                <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
-                <span className="mx-auto rounded-md bg-white/[0.04] px-3 py-0.5 font-mono text-[11px] text-white/40">mail.forke.space</span>
-              </div>
-              <div className="relative aspect-[16/10] w-full">
-                <MailVideo active={inView} />
-              </div>
+            <div className="animate-fade-up mt-9 flex flex-wrap items-center justify-center gap-3 lg:justify-start" style={{ animationDelay: '480ms' }}>
+              <PrimaryLink href={EARLY_ACCESS_URL}>Request early access</PrimaryLink>
+              <GhostButton href={DOCS_URL}>
+                Read the docs
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+              </GhostButton>
             </div>
-          </Painting>
+
+            <p className="animate-fade-up mt-6 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[13px] text-white/45 lg:justify-start" style={{ animationDelay: '580ms' }}>
+              <span>3,000 emails a month free</span>
+              <span className="text-white/20">·</span>
+              <span>Indie from $7 (₹700)</span>
+              <span className="text-white/20">·</span>
+              <span>Test keys never deliver</span>
+            </p>
+          </header>
+
+          <div className="relative mx-auto aspect-square w-full max-w-[460px] lg:max-w-[560px]">
+            <video
+              className="absolute inset-0 h-full w-full object-contain"
+              style={{ mixBlendMode: 'lighten', maskImage: FADE, WebkitMaskImage: FADE }}
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="auto"
+              poster="/forke-mail/asterisk-poster.webp"
+              aria-hidden
+            >
+              <source src="/forke-mail/asterisk.webm" type="video/webm" />
+              <source src="/forke-mail/asterisk.mp4" type="video/mp4" />
+            </video>
+          </div>
+        </div>
+
+        {/* the dashboard rises out of the frame's bottom edge, like the main page's app preview */}
+        <div aria-hidden inert className="animate-fade-up pointer-events-none relative mx-auto mt-6 max-w-[1120px] select-none px-4 [clip-path:inset(-200px_-200px_0_-200px)] sm:px-10" style={{ animationDelay: '700ms' }}>
+          <HeroFilm />
         </div>
       </HeroFrame>
     </div>
