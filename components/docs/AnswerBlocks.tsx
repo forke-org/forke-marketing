@@ -26,14 +26,29 @@ export type Param = { name: string; in: string; type: string; required: boolean;
 export type Endpoint = { method: string; path: string; summary: string; params: Param[]; example?: string; responses: string[] }
 export type Status = { name: string; state: string; uptime_30d: string }
 export type LinkRef = { title: string; source_url: string }
+export type RawPlan = { id: string; name: string; emails: number; contacts: number; usd_month: number; inr_month: number; usd_extra: number; inr_extra: number; extra_ok: boolean; custom?: boolean }
+
+/** What the reader has chosen once and shouldn't be asked again. */
+export type Prefs = { currency?: 'USD' | 'INR'; cycle?: 'monthly' | 'yearly'; language?: string; product?: string; role?: string }
+export type SetPref = (key: keyof Prefs, value: string | undefined) => void
+
+/** The language guides offered as tabs on code from a guide. */
+export const CODE_LANGS: { id: string; label: string }[] = [
+  { id: 'nodejs', label: 'Node.js' },
+  { id: 'python', label: 'Python' },
+  { id: 'php', label: 'PHP' },
+  { id: 'go', label: 'Go' },
+  { id: 'ruby', label: 'Ruby' },
+  { id: 'curl', label: 'cURL' },
+]
 
 export type Block =
   | { type: 'markdown'; text: string }
   | { type: 'callout'; text: string; tone?: 'tip' | 'warning' | 'note' }
-  | { type: 'code'; code: string; language?: string; title?: string }
+  | { type: 'code'; code: string; language?: string; title?: string; guide?: string; index?: number }
   | { type: 'table'; columns: string[]; rows: string[][]; caption?: string }
   | { type: 'steps'; items: Step[]; title?: string }
-  | { type: 'pricing'; plans: PlanCard[]; currency?: string; cycle?: string; title?: string }
+  | { type: 'pricing'; plans: PlanCard[]; currency?: string; cycle?: string; title?: string; variants?: Record<string, PlanCard[]>; raw?: RawPlan[]; emails?: number }
   | { type: 'chart'; series: Series[]; title?: string; x_label?: string; y_label?: string; currency?: string }
   | { type: 'endpoint'; endpoint: Endpoint }
   | { type: 'status'; status: Status[] }
@@ -222,6 +237,61 @@ export function CodeBlock({ code, language = '', title, values }: { code: string
   )
 }
 
+const samples = new Map<string, Promise<{ language: string; code: string; title?: string }[]>>()
+
+function loadSamples(lang: string) {
+  if (!samples.has(lang)) {
+    samples.set(lang, fetch(`/api/docs/sample?lang=${lang}`).then((r) => (r.ok ? r.json() : { samples: [] })).then((d) => d.samples ?? []).catch(() => []))
+  }
+  return samples.get(lang)!
+}
+
+/** Code from a language guide, with tabs to see the same example in another language. */
+function GuideCode({ block, values, prefs, onPref }: { block: Extract<Block, { type: 'code' }>; values?: Values; prefs?: Prefs; onPref?: SetPref }) {
+  const [lang, setLang] = useState(block.guide!)
+  const [shown, setShown] = useState({ code: block.code, language: block.language, title: block.title })
+  const [loading, setLoading] = useState(false)
+  const tabs = CODE_LANGS.some((l) => l.id === block.guide) ? CODE_LANGS : [{ id: block.guide!, label: block.guide! }, ...CODE_LANGS]
+  const pick = async (id: string) => {
+    if (id === lang) return
+    setLang(id)
+    onPref?.('language', id)
+    if (id === block.guide) {
+      setShown({ code: block.code, language: block.language, title: block.title })
+      return
+    }
+    setLoading(true)
+    const list = await loadSamples(id)
+    const sample = list[block.index ?? 0] ?? list[0]
+    if (sample) setShown({ code: sample.code, language: sample.language, title: sample.title })
+    setLoading(false)
+  }
+  void prefs
+  return (
+    <div className="my-3">
+      <div className="docs-scroll-x -mb-px flex gap-0.5 overflow-x-auto">
+        {tabs.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            onClick={() => pick(t.id)}
+            className={cn(
+              'shrink-0 rounded-t-lg border border-b-0 px-2.5 py-1 text-[11.5px] transition-colors',
+              t.id === lang ? 'border-white/[0.08] bg-[#101010] text-white' : 'border-transparent text-white/40 hover:text-white/75',
+            )}
+          >
+            {t.label}
+          </button>
+        ))}
+        {loading && <span className="self-center pl-2 text-[11px] text-white/35">Loading…</span>}
+      </div>
+      <div className="[&>div]:mt-0 [&>div]:rounded-tl-none">
+        <CodeBlock code={shown.code} language={shown.language} title={shown.title} values={values} />
+      </div>
+    </div>
+  )
+}
+
 /* ----------------------------------------------------------------- table, steps, callout */
 
 function TableBlock({ columns, rows, caption, cite }: { columns: string[]; rows: string[][]; caption?: string; cite: (n: number) => ReactNode }) {
@@ -308,30 +378,117 @@ function Callout({ text, tone = 'note', cite }: { text: string; tone?: string; c
 
 /* ----------------------------------------------------------------- live data blocks */
 
-function PricingBlock({ plans, title }: { plans: PlanCard[]; title?: string }) {
+function Toggle<T extends string>({ value, options, onChange }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void }) {
+  return (
+    <div className="inline-flex rounded-lg border border-white/[0.08] bg-black/20 p-0.5">
+      {options.map((o) => (
+        <button
+          key={o.value}
+          type="button"
+          onClick={() => onChange(o.value)}
+          className={cn('rounded-md px-2 py-0.5 text-[11px] transition-colors', value === o.value ? 'bg-white/[0.1] text-white' : 'text-white/45 hover:text-white')}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+const money = (currency: string, minor: number) =>
+  currency === 'INR' ? '₹' + Math.round(minor / 100).toLocaleString('en-IN') : '$' + (minor % 100 ? (minor / 100).toFixed(2) : (minor / 100).toLocaleString('en-US'))
+
+/** The cheapest self-serve plan for a volume, counting extra emails (up to 20% over the plan). */
+function bestPlan(raw: RawPlan[], emails: number, currency: string) {
+  let best: { plan: RawPlan; cost: number } | null = null
+  for (const p of raw) {
+    if (p.custom) continue
+    let cost = currency === 'INR' ? p.inr_month : p.usd_month
+    if (emails > p.emails) {
+      if (!p.extra_ok || emails > p.emails * 1.2) continue
+      cost += Math.ceil((emails - p.emails) / 1000) * (currency === 'INR' ? p.inr_extra : p.usd_extra)
+    }
+    if (!best || cost < best.cost) best = { plan: p, cost }
+  }
+  return best
+}
+
+const STOPS = [1000, 3000, 5000, 10000, 20000, 30000, 45000, 60000, 72000, 100000, 150000, 200000, 240000]
+
+function PlanCards({ plans }: { plans: PlanCard[] }) {
+  return (
+    <div className={cn('grid gap-2', plans.length > 1 && 'grid-cols-2')}>
+      {plans.map((p) => (
+        <div key={p.id} className={cn('relative rounded-xl border p-3 transition-colors', p.popular ? 'border-accent/40 bg-accent/[0.06]' : 'border-white/[0.08] bg-white/[0.02]')}>
+          {p.popular && <span className="absolute right-2.5 top-2.5 rounded-full bg-accent/15 px-1.5 py-0.5 font-mono text-[9.5px] uppercase tracking-wide text-accent-text">Popular</span>}
+          <p className="text-[12.5px] font-medium text-white/80">{p.name}</p>
+          <p className="mt-1 text-[20px] font-medium tracking-[-0.02em] text-white">
+            {p.price} <span className="text-[11px] font-normal text-white/40">{p.period}</span>
+          </p>
+          <p className="mt-1 text-[12px] text-accent-text">{p.emails}</p>
+          <ul className="mt-2 space-y-1">
+            {p.highlights.map((h) => (
+              <li key={h} className="flex items-start gap-1.5 text-[11.5px] leading-4 text-white/55">
+                <Check className="mt-px h-3 w-3 shrink-0 text-white/35" />
+                {h}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function PricingBlock({ block, prefs, onPref }: { block: Extract<Block, { type: 'pricing' }>; prefs?: Prefs; onPref?: SetPref }) {
+  const [currency, setCurrency] = useState<'USD' | 'INR'>(prefs?.currency ?? (block.currency === 'INR' ? 'INR' : 'USD'))
+  const [cycle, setCycle] = useState<'monthly' | 'yearly'>(prefs?.cycle ?? (block.cycle === 'yearly' ? 'yearly' : 'monthly'))
+  const [emails, setEmails] = useState(block.emails ?? 0)
+  const isFit = Boolean(block.emails && block.raw?.length)
+  const pickCurrency = (c: 'USD' | 'INR') => {
+    setCurrency(c)
+    onPref?.('currency', c)
+  }
+  const pickCycle = (c: 'monthly' | 'yearly') => {
+    setCycle(c)
+    onPref?.('cycle', c)
+  }
+  let plans = block.variants?.[`${currency}-${cycle}`] ?? block.plans
+  let title = block.title
+  if (isFit) {
+    const fit = bestPlan(block.raw!, emails, currency)
+    const card = fit && (block.variants?.[`${currency}-monthly`] ?? block.plans).find((p) => p.id === fit.plan.id)
+    plans = fit && card ? [{ ...card, price: money(currency, fit.cost), period: 'a month in total', popular: false }] : []
+    title = `Best fit for ${emails.toLocaleString('en-US')} emails a month`
+  }
+  const stop = STOPS.reduce((best, v, i) => (Math.abs(v - emails) < Math.abs(STOPS[best] - emails) ? i : best), 0)
   return (
     <div className="my-3">
-      {title && <p className="mb-2 text-[12px] font-medium text-white/60">{title}</p>}
-      <div className={cn('grid gap-2', plans.length > 1 && 'grid-cols-2')}>
-        {plans.map((p) => (
-          <div key={p.id} className={cn('relative rounded-xl border p-3', p.popular ? 'border-accent/40 bg-accent/[0.06]' : 'border-white/[0.08] bg-white/[0.02]')}>
-            {p.popular && <span className="absolute right-2.5 top-2.5 rounded-full bg-accent/15 px-1.5 py-0.5 font-mono text-[9.5px] uppercase tracking-wide text-accent-text">Popular</span>}
-            <p className="text-[12.5px] font-medium text-white/80">{p.name}</p>
-            <p className="mt-1 text-[20px] font-medium tracking-[-0.02em] text-white">
-              {p.price} <span className="text-[11px] font-normal text-white/40">{p.period}</span>
-            </p>
-            <p className="mt-1 text-[12px] text-accent-text">{p.emails}</p>
-            <ul className="mt-2 space-y-1">
-              {p.highlights.map((h) => (
-                <li key={h} className="flex items-start gap-1.5 text-[11.5px] leading-4 text-white/55">
-                  <Check className="mt-px h-3 w-3 shrink-0 text-white/35" />
-                  {h}
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
+      <div className="mb-2 flex flex-wrap items-center gap-2">
+        {title && <p className="mr-auto text-[12px] font-medium text-white/60">{title}</p>}
+        {!title && <span className="mr-auto" />}
+        {block.variants && !isFit && <Toggle value={cycle} onChange={pickCycle} options={[{ value: 'monthly', label: 'Monthly' }, { value: 'yearly', label: 'Yearly' }]} />}
+        {(block.variants || block.raw) && <Toggle value={currency} onChange={pickCurrency} options={[{ value: 'INR', label: '₹ INR' }, { value: 'USD', label: '$ USD' }]} />}
       </div>
+      {isFit && (
+        <div className="mb-2 rounded-xl border border-white/[0.07] bg-white/[0.015] px-3 py-2.5">
+          <div className="flex items-center justify-between text-[11.5px] text-white/50">
+            <span>Emails a month</span>
+            <span className="font-mono text-white">{emails.toLocaleString('en-US')}</span>
+          </div>
+          <input
+            type="range"
+            min={0}
+            max={STOPS.length - 1}
+            step={1}
+            value={stop}
+            onChange={(e) => setEmails(STOPS[Number(e.target.value)])}
+            aria-label="Emails a month"
+            className="mt-2 w-full accent-[#FF7A00]"
+          />
+        </div>
+      )}
+      {plans.length ? <PlanCards plans={plans} /> : <p className="rounded-xl border border-white/[0.08] px-3 py-3 text-[12.5px] text-white/60">Above the self-serve plans: Enterprise is arranged with the team at support@forke.space.</p>}
       <a href={`${SITE}/forke-mail#pricing`} className="mt-2 inline-flex items-center gap-1 text-[11.5px] text-white/45 hover:text-white">
         Live from Forke Mail pricing <ArrowUpRight className="h-3 w-3" />
       </a>
@@ -477,11 +634,15 @@ export function Blocks({
   cite,
   values,
   pageCard,
+  prefs,
+  onPref,
 }: {
   blocks: Block[]
   cite: (n: number) => ReactNode
   values?: Values
   pageCard: (l: LinkRef) => ReactNode
+  prefs?: Prefs
+  onPref?: SetPref
 }) {
   return (
     <div>
@@ -492,13 +653,13 @@ export function Blocks({
           case 'callout':
             return <Callout key={i} text={b.text} tone={b.tone} cite={cite} />
           case 'code':
-            return <CodeBlock key={i} code={b.code} language={b.language} title={b.title} values={values} />
+            return b.guide ? <GuideCode key={i} block={b} values={values} prefs={prefs} onPref={onPref} /> : <CodeBlock key={i} code={b.code} language={b.language} title={b.title} values={values} />
           case 'table':
             return <TableBlock key={i} columns={b.columns} rows={b.rows} caption={b.caption} cite={cite} />
           case 'steps':
             return <StepsBlock key={i} items={b.items} title={b.title} cite={cite} values={values} />
           case 'pricing':
-            return <PricingBlock key={i} plans={b.plans} title={b.title} />
+            return <PricingBlock key={i} block={b} prefs={prefs} onPref={onPref} />
           case 'chart':
             return <ChartBlock key={i} {...b} />
           case 'endpoint':
