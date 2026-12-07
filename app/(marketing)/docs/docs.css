@@ -149,10 +149,10 @@
 
 .docs-scroll {
   scrollbar-width: thin;
-  scrollbar-color: transparent transparent;
+  scrollbar-color: rgba(255, 255, 255, 0.1) transparent;
 }
 .docs-scroll:hover {
-  scrollbar-color: rgba(255, 255, 255, 0.12) transparent;
+  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
 }
 .docs-scroll-x {
   scrollbar-width: thin;
