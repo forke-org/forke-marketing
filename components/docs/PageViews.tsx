@@ -76,11 +76,11 @@ function PrevNext({ path, updated }: { path: string; updated?: string }) {
 export async function ArticleView({ page }: { page: DocPage }) {
   return (
     <div className="flex">
-      <article className="min-w-0 flex-1 px-5 pt-10 pb-24 sm:px-10 xl:px-14">
+      <article className="min-w-0 flex-1 px-5 pt-10 pb-24 sm:px-10 @4xl/docs:px-14">
         <div className="mx-auto max-w-[760px]">
           <Header page={page} />
           {page.toc.length > 2 ? (
-            <details className="group/t mb-8 rounded-xl border border-white/[0.07] bg-white/[0.015] xl:hidden">
+            <details className="group/t mb-8 rounded-xl border border-white/[0.07] bg-white/[0.015] @4xl/docs:hidden">
               <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-[13.5px] font-medium text-white/75 select-none">
                 On this page
                 <ChevronRight className="h-4 w-4 text-white/35 transition-transform group-open/t:rotate-90" />
@@ -100,7 +100,7 @@ export async function ArticleView({ page }: { page: DocPage }) {
           <PrevNext path={page.path} updated={page.updated} />
         </div>
       </article>
-      <aside className="docs-scroll sticky top-[100px] hidden h-[calc(100vh-100px)] w-[240px] shrink-0 overflow-y-auto py-10 pr-6 xl:block">
+      <aside className="docs-scroll sticky top-[100px] hidden h-[calc(100vh-100px)] w-[240px] shrink-0 overflow-y-auto py-10 pr-6 @4xl/docs:block">
         <Toc items={page.toc} />
         <div className="mt-8 rounded-xl border border-white/[0.06] bg-white/[0.015] p-3.5 text-[12px] leading-relaxed text-white/45">
           <span className="font-medium text-white/70">Using an AI agent?</span> Every page is also plain markdown: add <code className="docs-inline-code">.md</code> to the address, or connect the <Link href="/docs/agents/docs-for-agents" className="docs-link">docs MCP server</Link>.
@@ -153,8 +153,8 @@ export async function ApiView({ page }: { page: DocPage }) {
   const response = e.response.body === null ? null : await codeTabs([{ title: `${e.response.status}`, lang: 'json', code: jsonText(e.response.body) }])
   const details = e.details ? parse(e.details) : []
   return (
-    <div className="px-5 pt-10 pb-24 sm:px-10 xl:px-14">
-      <div className="mx-auto grid max-w-[1180px] gap-10 xl:grid-cols-[minmax(0,1fr)_480px]">
+    <div className="px-5 pt-10 pb-24 sm:px-10 @4xl/docs:px-14">
+      <div className="mx-auto grid max-w-[1180px] gap-10 @5xl/docs:grid-cols-[minmax(0,1fr)_480px]">
         <div className="min-w-0">
           <Header page={page} />
           <div className="flex items-center gap-2 overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.02] px-3 py-2.5 font-mono text-[13px]">
@@ -207,7 +207,7 @@ export async function ApiView({ page }: { page: DocPage }) {
           ) : null}
           <PrevNext path={page.path} />
         </div>
-        <aside className="min-w-0 xl:sticky xl:top-[124px] xl:h-fit">
+        <aside className="min-w-0 @5xl/docs:sticky @5xl/docs:top-[124px] @5xl/docs:h-fit">
           <p className="mb-2 text-[12px] font-medium text-white/45">Request</p>
           <CodeGroup tabs={request} panel />
           {response ? (

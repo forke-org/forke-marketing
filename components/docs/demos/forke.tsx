@@ -27,7 +27,7 @@ export function ClaimDemo() {
     <div ref={ref}>
       <Stage w={760} h={440} label="Claiming a Forke task: a 20-minute soft reservation, then activating it with I'm Working">
         <Window url="forke.space/tasks/1042" className="inset-x-12 top-6 bottom-6">
-          <div className="h-[calc(100%-36px)] p-6">
+          <div className="h-full p-6">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <div className="flex items-center gap-2 text-[11px] text-white/40">

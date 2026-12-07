@@ -8,6 +8,8 @@ Every provider asks for the same three things for each record: **type**, **name*
 > [!TIP]
 > Most providers add your domain to the name on their own. Enter `abc123._domainkey`, not `abc123._domainkey.acme.com`, unless the provider's form shows the full domain must be typed.
 
+::demo{name="dns-provider" caption="Adding a DKIM record: only the name part, with the proxy off."}
+
 :::details Cloudflare
 1. Open your domain, then **DNS → Records → Add record**.
 2. Add each `CNAME` with the name and target from the dashboard.

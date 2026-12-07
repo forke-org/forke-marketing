@@ -29,7 +29,7 @@ export function CliDemo() {
     <div ref={ref}>
       <Stage w={760} h={400} label="Terminal: installing the forke-mail CLI, signing in, setting up a project and sending a test email">
         <Window title="~/acme-app — zsh" dark className="inset-x-10 top-9 bottom-9">
-          <div className="flex h-[calc(100%-36px)] flex-col justify-end overflow-hidden px-5 py-4 font-mono text-[12.5px] leading-[1.75]">
+          <div className="flex h-full flex-col justify-end overflow-hidden px-5 py-4 font-mono text-[12.5px] leading-[1.75]">
             {CMDS.map((c, i) => {
               if (t < c.at) return null
               const done = typingDone(c.cmd, c.at, c.cps)
@@ -72,7 +72,7 @@ export function AgentConfirmDemo() {
     <div ref={ref}>
       <Stage w={760} h={470} label="An AI app asks for confirmation in the chat before Forke Mail sends a real email">
         <Window title="Your AI app" className="inset-x-14 top-7 bottom-7">
-          <div className="flex h-[calc(100%-36px)] flex-col">
+          <div className="flex h-full flex-col">
             <div className="flex flex-1 flex-col justify-end gap-3 overflow-hidden px-6 pt-4 pb-3 text-[13px]">
               <Bubble me on={t >= 4}>Send the welcome email to ada@example.com</Bubble>
               <div className={show(t >= 10, 'flex items-center gap-2')}>
@@ -152,7 +152,7 @@ export function ConnectDemo() {
     <div ref={ref}>
       <Stage w={760} h={460} label="Connecting an AI app to Forke Mail: pick a project and press Allow">
         <Window url="mail.forke.space/oauth/authorize" className="inset-x-16 top-6 bottom-6">
-          <div className="relative h-[calc(100%-36px)] overflow-hidden bg-[radial-gradient(80%_60%_at_50%_120%,rgba(255,122,0,0.18),transparent_70%)]">
+          <div className="relative h-full overflow-hidden bg-[radial-gradient(80%_60%_at_50%_120%,rgba(255,122,0,0.18),transparent_70%)]">
             <div className={cn('absolute inset-0 flex flex-col items-center pt-9 transition-all duration-500', connected ? 'pointer-events-none -translate-y-2 opacity-0' : 'opacity-100')}>
               <p className="text-[19px] tracking-[-0.03em]"><b className="font-semibold text-white">forke<span className="text-accent">*</span></b> <span className="text-white/50">mail</span></p>
               <h4 className="mt-5 text-[20px] font-medium tracking-[-0.02em] text-white">Connect Claude</h4>
@@ -211,7 +211,7 @@ export function DomainDemo() {
     <div ref={ref}>
       <Stage w={760} h={430} label="A domain's DNS records being found one by one until the domain is verified">
         <Window url="mail.forke.space/domains" className="inset-x-10 top-6 bottom-6">
-          <div className="h-[calc(100%-36px)] p-6">
+          <div className="h-full p-6">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <span className="text-[17px] font-medium text-white">acme.com</span>
@@ -282,7 +282,7 @@ export function LifecycleDemo() {
           </div>
         </Window>
         <Window title="Your server · POST /webhooks/forke-mail" dark className="top-7 right-8 bottom-7 w-[330px]">
-          <div className="flex h-[calc(100%-36px)] flex-col p-4 font-mono text-[11px]">
+          <div className="flex h-full flex-col p-4 font-mono text-[11px]">
             <div className="space-y-1.5">
               {shown.map((e) => (
                 <div key={e.hook} className="flex animate-[docs-in_0.3s_ease-out] items-center gap-2">

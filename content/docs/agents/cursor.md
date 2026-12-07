@@ -15,6 +15,8 @@ Most apps read a JSON file of MCP servers. Add Forke Mail to it:
 
 The app opens your browser to sign in the first time it connects.
 
+::demo{name="editor-mcp" caption="Save the file, sign in once, and the tools turn on."}
+
 ## Where the file is
 
 | App | File |
