@@ -9,6 +9,8 @@ An API key lets your app act on one project. Send it as a bearer token on every 
 curl "https://mail.forke.space/api/me" -H "Authorization: Bearer $FORKE_MAIL_API_KEY"
 ```
 
+::demo{name="api-key" caption="Creating a live key with sending access, and copying it while it's shown."}
+
 ## Two choices when you create a key
 
 **Mode**: what happens to email.

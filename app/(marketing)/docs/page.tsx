@@ -113,7 +113,7 @@ export default async function DocsHome() {
 
   return (
     <div className="px-5 pb-28 sm:px-10">
-      <section className="mx-auto grid max-w-[1180px] items-center gap-12 pt-14 pb-20 lg:grid-cols-[1fr_520px] lg:pt-20">
+      <section className="mx-auto grid max-w-[1180px] items-center gap-12 pt-14 pb-20 @4xl/docs:grid-cols-[1fr_520px] @4xl/docs:pt-20">
         <div>
           <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1 text-[12px] text-white/55">
             <span className="h-1.5 w-1.5 rounded-full bg-accent" /> Docs for people and their AI agents
@@ -181,7 +181,7 @@ export default async function DocsHome() {
       <section className="mx-auto mt-24 max-w-[1180px]">
         <p className="text-[12.5px] font-medium text-accent/90">Guides</p>
         <h2 className="mt-1.5 text-[28px] font-semibold tracking-[-0.03em] text-white">Explore the docs</h2>
-        <div className="mt-8 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-8 grid gap-x-8 gap-y-10 @xl/docs:grid-cols-2 @4xl/docs:grid-cols-4">
           {EXPLORE.map((g) => (
             <div key={g.title}>
               <p className="mb-3 text-[13px] font-medium text-white/85">{g.title}</p>
@@ -208,7 +208,7 @@ export default async function DocsHome() {
           </div>
           <Link href="/docs/mail/languages" className="flex items-center gap-1 text-[13.5px] text-white/60 hover:text-white">All languages <ChevronRight className="h-4 w-4" /></Link>
         </div>
-        <div className="mt-8 grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-7">
+        <div className="mt-8 grid grid-cols-2 gap-2.5 @xl/docs:grid-cols-4 @4xl/docs:grid-cols-7">
           {LANGUAGE_GUIDES.map((g) => (
             <Link key={g.id} href={`/docs/mail/send-with-${g.id}`} className="group flex flex-col items-center gap-2.5 rounded-xl border border-white/[0.07] bg-white/[0.015] px-3 py-4 transition-all hover:-translate-y-0.5 hover:border-white/[0.14] hover:bg-white/[0.03]">
               <LangLogo name={g.id} className="h-6 w-6" />
@@ -219,7 +219,7 @@ export default async function DocsHome() {
       </section>
 
       <section className="mx-auto mt-24 max-w-[1180px] overflow-hidden rounded-2xl border border-white/[0.08] bg-[radial-gradient(90%_140%_at_100%_0%,rgba(255,122,0,0.10),transparent_60%)]">
-        <div className="grid gap-10 p-8 sm:p-10 lg:grid-cols-[1fr_1.1fr]">
+        <div className="grid gap-10 p-8 sm:p-10 @4xl/docs:grid-cols-[1fr_1.1fr]">
           <div>
             <p className="text-[12.5px] font-medium text-accent/90">For AI agents</p>
             <h2 className="mt-1.5 text-[28px] font-semibold tracking-[-0.03em] text-white">Docs your agent can read</h2>

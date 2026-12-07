@@ -383,3 +383,6 @@ html.docs-assistant-open .forke-cookie-panel {
   from { background-position: 100% 0; }
   to { background-position: -150% 0; }
 }
+
+/* while a docs pane is being dragged, sizes follow the pointer with no easing */
+.docs-resizing .docs-dock { transition: none !important; }

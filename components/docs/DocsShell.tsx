@@ -13,7 +13,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { ArrowUpRight, Menu, MessagesSquare, Search, X } from 'lucide-react'
+import { ArrowUpRight, Menu, MessagesSquare, PanelLeftClose, PanelLeftOpen, Search, X } from 'lucide-react'
 import { cn } from '@/lib/utils/cn'
 import { TABS, tabFor, type Tab } from '@/lib/docs/nav'
 import type { SearchEntry } from '@/lib/docs/load'
@@ -22,6 +22,8 @@ import { hasLogo } from './LangLogo'
 import { SearchDialog } from './SearchDialog'
 import { Assistant, useAssistantAvailable } from './Assistant'
 import { useSession } from 'next-auth/react'
+import { SelectionAsk } from './SelectionAsk'
+import { ResizeHandle, useMinWidth, useStoredFlag, useStoredNumber } from './Resize'
 import { dashboardUrl, useSiteOpen } from '@/components/landing/useWaitlisterView'
 
 const pathOf = (pathname: string) => pathname.replace(/^\/docs\/?/, '').replace(/\/$/, '')
@@ -39,6 +41,11 @@ export function MethodBadge({ method, className }: { method: string; className?:
   return <span className={cn('inline-flex w-[42px] shrink-0 justify-center rounded px-1 py-px font-mono text-[9.5px] font-semibold tracking-wide', METHOD_TONE[method], className)}>{method === 'DELETE' ? 'DEL' : method}</span>
 }
 
+const NAV = { def: 272, min: 208, max: 400, snap: 160 }
+const ASK = { def: 460, min: 360, max: 880 }
+/** The widest the panel may get while leaving the page readable. */
+const askMax = () => (typeof window === 'undefined' ? ASK.max : Math.max(ASK.min, Math.min(ASK.max, window.innerWidth - 600)))
+
 export default function DocsShell({ index, children }: { index: SearchEntry[]; children: React.ReactNode }) {
   const pathname = usePathname()
   const current = pathOf(pathname)
@@ -49,6 +56,13 @@ export default function DocsShell({ index, children }: { index: SearchEntry[]; c
   const [question, setQuestion] = useState<string | null>(null)
   const canAsk = useAssistantAvailable()
   const consumed = useCallback(() => setQuestion(null), [])
+  const wide = useMinWidth(1024)
+  const [navW, setNavW, saveNavW] = useStoredNumber('forke-docs-nav-w', NAV.def)
+  const [navHidden, setNavHidden] = useStoredFlag('forke-docs-nav-hidden')
+  const [askW, setAskW, saveAskW] = useStoredNumber('forke-docs-ask-w', ASK.def)
+  // on wide screens the panel sits beside the page and the page makes room for it
+  const docked = canAsk && assistant && wide
+  const dockW = Math.min(askW, askMax())
 
   useEffect(() => setDrawer(false), [pathname])
   useEffect(() => {
@@ -77,7 +91,7 @@ export default function DocsShell({ index, children }: { index: SearchEntry[]; c
 
   return (
     <div className="docs-root min-h-screen bg-[#121111] font-sans text-white selection:bg-accent selection:text-black">
-      <header className="fixed inset-x-0 top-0 z-40 border-b border-white/[0.06] bg-[#121111]/85 backdrop-blur-xl">
+      <header className="docs-dock fixed inset-x-0 top-0 z-40 border-b border-white/[0.06] bg-[#121111]/85 backdrop-blur-xl transition-[right] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]" style={{ right: docked ? dockW : 0 }}>
         <div className="mx-auto flex h-16 max-w-[1500px] items-center gap-4 px-4 pt-2 sm:px-6">
           <button onClick={() => setDrawer(true)} aria-label="Open menu" className="-ml-1 flex h-9 w-9 items-center justify-center rounded-lg text-white/60 hover:bg-white/[0.05] hover:text-white lg:hidden">
             <Menu className="h-[18px] w-[18px]" />
@@ -100,7 +114,7 @@ export default function DocsShell({ index, children }: { index: SearchEntry[]; c
                 aria-label="Ask AI"
                 aria-expanded={assistant}
                 className={cn(
-                  'flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-[13px] transition-colors',
+                  'flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 text-[13px] transition-colors',
                   assistant ? 'border-accent/40 bg-accent/10 text-accent-text' : 'border-white/[0.1] text-white/70 hover:border-white/[0.18] hover:text-white',
                 )}
               >
@@ -121,13 +135,43 @@ export default function DocsShell({ index, children }: { index: SearchEntry[]; c
         </nav>
       </header>
 
-      <div className="mx-auto flex max-w-[1500px] pt-16 md:pt-[104px]">
-        {tab.groups.length ? (
-          <aside className="docs-scroll sticky top-[104px] hidden h-[calc(100vh-104px)] w-[272px] shrink-0 overflow-y-auto border-r border-white/[0.05] px-3 pt-6 pb-16 lg:block">
-            <SidebarNav tab={tab} current={current} />
-          </aside>
-        ) : null}
-        <div className="min-w-0 flex-1">{children}</div>
+      <div className="docs-dock transition-[padding] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]" style={{ paddingRight: docked ? dockW : 0 }}>
+        <div className="mx-auto flex max-w-[1500px] pt-16 md:pt-[104px]">
+          {tab.groups.length ? (
+            navHidden ? (
+              <div className="sticky top-[104px] hidden h-[calc(100vh-104px)] w-12 shrink-0 justify-center border-r border-white/[0.05] pt-5 lg:flex">
+                <button type="button" onClick={() => setNavHidden(false)} aria-label="Show the sidebar" title="Show the sidebar" className="grid h-8 w-8 place-items-center rounded-lg text-white/45 hover:bg-white/[0.05] hover:text-white">
+                  <PanelLeftOpen className="h-4 w-4" />
+                </button>
+              </div>
+            ) : (
+              <div className="docs-dock sticky top-[104px] hidden h-[calc(100vh-104px)] shrink-0 lg:block" style={{ width: navW }}>
+                <aside className="docs-scroll h-full overflow-y-auto border-r border-white/[0.05] px-3 pt-6 pb-16">
+                  <button type="button" onClick={() => setNavHidden(true)} aria-label="Hide the sidebar" title="Hide the sidebar" className="float-right -mt-1 -mr-1 grid h-7 w-7 place-items-center rounded-md text-white/30 hover:bg-white/[0.05] hover:text-white">
+                    <PanelLeftClose className="h-3.5 w-3.5" />
+                  </button>
+                  <SidebarNav tab={tab} current={current} />
+                </aside>
+                <ResizeHandle
+                  edge="right"
+                  width={navW}
+                  min={NAV.min}
+                  max={NAV.max}
+                  label="Resize the sidebar"
+                  onDrag={(w) => setNavW(Math.min(NAV.max, Math.max(NAV.min, w)))}
+                  onDone={(w) => {
+                    if (w < NAV.snap) {
+                      setNavHidden(true)
+                      saveNavW(NAV.def)
+                    } else saveNavW(Math.min(NAV.max, Math.max(NAV.min, w)))
+                  }}
+                  onReset={() => saveNavW(NAV.def)}
+                />
+              </div>
+            )
+          ) : null}
+          <div className="@container/docs min-w-0 flex-1">{children}</div>
+        </div>
       </div>
 
       <div className={cn('fixed inset-0 z-50 lg:hidden', drawer ? 'pointer-events-auto' : 'pointer-events-none')} aria-hidden={!drawer}>
@@ -167,7 +211,44 @@ export default function DocsShell({ index, children }: { index: SearchEntry[]; c
         }
       />
       {canAsk && (
-        <Assistant open={assistant} onClose={() => setAssistant(false)} index={index} page={current} tab={tab.id} pending={question} onConsumed={consumed} />
+        <SelectionAsk
+          onAsk={(q) => {
+            setQuestion(q)
+            setAssistant(true)
+          }}
+        />
+      )}
+      {canAsk && (
+        <Assistant
+          open={assistant}
+          onClose={() => setAssistant(false)}
+          index={index}
+          page={current}
+          tab={tab.id}
+          pending={question}
+          onConsumed={consumed}
+          dock={
+            wide
+              ? {
+                  width: dockW,
+                  handle: (
+                    <ResizeHandle
+                      edge="left"
+                      width={dockW}
+                      min={ASK.min}
+                      max={askMax()}
+                      label="Resize Ask AI"
+                      onDrag={(w) => setAskW(Math.min(askMax(), Math.max(ASK.min, w)))}
+                      onDone={(w) => saveAskW(Math.min(askMax(), Math.max(ASK.min, w)))}
+                      onReset={() => saveAskW(ASK.def)}
+                    />
+                  ),
+                  wide: dockW >= 640,
+                  toggleWide: () => saveAskW(dockW >= 640 ? ASK.def : Math.min(askMax(), 720)),
+                }
+              : undefined
+          }
+        />
       )}
     </div>
   )

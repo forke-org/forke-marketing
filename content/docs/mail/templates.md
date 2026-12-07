@@ -5,6 +5,8 @@ description: Save an email once with variables, then send it by name from your c
 
 A template keeps the words and design of an email out of your code. Your app sends `template: "welcome"` with a little data; the template decides what it looks like. Change the email in the dashboard and every future send uses the new version.
 
+::demo{name="template" caption="Variables in the subject and HTML, filled in by the preview."}
+
 ## Create one
 
 In the dashboard under **Templates**, or with the API:

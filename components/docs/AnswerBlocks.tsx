@@ -53,6 +53,9 @@ export type Block =
   | { type: 'endpoint'; endpoint: Endpoint }
   | { type: 'status'; status: Status[] }
   | { type: 'pages'; links: LinkRef[] }
+  | { type: 'dns_check'; domain: string; dns: DnsRow[] }
+
+export type DnsRow = { record: string; name: string; expected: string; found?: string; state: 'ok' | 'missing' | 'warn' | 'info'; note?: string }
 
 const SITE = 'https://www.forke.space'
 
@@ -627,6 +630,35 @@ function StatusBlock({ status }: { status: Status[] }) {
   )
 }
 
+function DnsBlock({ domain, rows }: { domain: string; rows: DnsRow[] }) {
+  const tone = { ok: 'bg-emerald-400/10 text-emerald-300', missing: 'bg-red-400/10 text-red-300', warn: 'bg-amber-400/10 text-amber-200', info: 'bg-white/[0.06] text-white/50' }
+  const word = { ok: 'Found', missing: 'Missing', warn: 'Fix', info: 'Dashboard' }
+  const fixes = rows.filter((r) => r.state === 'missing' || r.state === 'warn').length
+  return (
+    <div className="my-3 overflow-hidden rounded-xl border border-white/[0.08]">
+      <div className="flex items-center gap-2 border-b border-white/[0.06] bg-white/[0.02] px-3 py-2.5">
+        <span className={cn('h-2 w-2 rounded-full', fixes ? 'bg-amber-400' : 'bg-emerald-400')} />
+        <span className="font-mono text-[12.5px] text-white">{domain}</span>
+        <span className="ml-auto text-[11px] text-white/45">{fixes ? `${fixes} to fix` : 'SPF and DMARC look right'}</span>
+      </div>
+      {rows.map((r) => (
+        <div key={r.record + r.name} className="border-b border-white/[0.05] px-3 py-2 last:border-0">
+          <div className="flex items-center gap-2">
+            <span className="w-[66px] shrink-0 font-mono text-[10.5px] text-white/45">{r.record}</span>
+            <code className="min-w-0 flex-1 truncate font-mono text-[12px] text-white/85">{r.name}</code>
+            <span className={cn('inline-flex h-5 shrink-0 items-center rounded-[5px] px-1.5 text-[10.5px] font-medium', tone[r.state])}>{word[r.state]}</span>
+          </div>
+          <p className="mt-1 pl-[74px] font-mono text-[11px] break-all text-white/45">{r.found ? r.found : r.expected}</p>
+          {r.note && <p className="mt-0.5 pl-[74px] text-[11.5px] leading-5 text-white/55">{r.note}</p>}
+        </div>
+      ))}
+      <a href="https://mail.forke.space/domains/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 border-t border-white/[0.06] px-3 py-1.5 text-[11px] text-white/45 hover:text-white">
+        <CircleCheck className="h-3 w-3" /> Looked up live just now · open Domains to check DKIM <ArrowUpRight className="h-3 w-3" />
+      </a>
+    </div>
+  )
+}
+
 /* ----------------------------------------------------------------- the dispatcher */
 
 export function Blocks({
@@ -666,6 +698,8 @@ export function Blocks({
             return <EndpointBlock key={i} endpoint={b.endpoint} />
           case 'status':
             return <StatusBlock key={i} status={b.status} />
+          case 'dns_check':
+            return <DnsBlock key={i} domain={b.domain} rows={b.dns} />
           case 'pages':
             return <div key={i} className="my-3 space-y-1.5">{b.links.map((l) => <Fragment key={l.source_url}>{pageCard(l)}</Fragment>)}</div>
           default:

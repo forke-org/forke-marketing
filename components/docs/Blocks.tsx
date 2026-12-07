@@ -152,7 +152,7 @@ async function BlockView({ block: b, index }: { block: Block; index: number }): 
       )
     case 'cards':
       return (
-        <div key={index} className={cn('not-prose my-6 grid gap-3', b.cols >= 3 ? 'sm:grid-cols-2 xl:grid-cols-3' : 'sm:grid-cols-2')}>
+        <div key={index} className={cn('not-prose my-6 grid gap-3', b.cols >= 3 ? '@xl/docs:grid-cols-2 @5xl/docs:grid-cols-3' : '@xl/docs:grid-cols-2')}>
           {b.cards.map((c, n) => (
             <Link key={n} href={c.href} className="group/card relative flex flex-col overflow-hidden rounded-xl border border-white/[0.07] bg-white/[0.015] transition-all duration-200 hover:-translate-y-0.5 hover:border-white/[0.14] hover:bg-white/[0.03]">
               {c.image ? <CardImage src={c.image} alt={c.title} /> : null}

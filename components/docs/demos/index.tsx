@@ -17,6 +17,7 @@ import { useEffect, useRef, useState } from 'react'
 
 const placeholder = () => <div className="docs aspect-[760/420] w-full rounded-2xl border border-white/[0.08] bg-[#121111]" />
 const mail = (k: keyof typeof import('./mail')) => dynamic(() => import('./mail').then((m) => m[k] as React.ComponentType), { loading: placeholder })
+const more = (k: keyof typeof import('./more')) => dynamic(() => import('./more').then((m) => m[k] as React.ComponentType), { loading: placeholder })
 const forke = (k: keyof typeof import('./forke')) => dynamic(() => import('./forke').then((m) => m[k] as React.ComponentType), { loading: placeholder })
 const MailVideo = dynamic(() => import('@/components/landing/MailVideo'), { loading: placeholder })
 
@@ -47,6 +48,13 @@ const DEMOS: Record<string, React.ComponentType> = {
   claim: forke('ClaimDemo'),
   pipeline: forke('PipelineDemo'),
   payout: forke('PayoutDemo'),
+  'api-key': more('ApiKeyDemo'),
+  webhook: more('WebhookDemo'),
+  template: more('TemplateDemo'),
+  'test-mode': more('TestModeDemo'),
+  'claude-code': more('ClaudeCodeDemo'),
+  'editor-mcp': more('EditorMcpDemo'),
+  'dns-provider': more('DnsProviderDemo'),
 }
 
 export function Demo({ name }: { name: string }) {

@@ -11,7 +11,7 @@
  */
 
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { Lock, RotateCcw } from 'lucide-react'
+import { RotateCcw } from 'lucide-react'
 import { cn } from '@/lib/utils/cn'
 import { useLoop, MiniCursor, LOOP_EASE } from '@/components/landing/loops'
 
@@ -64,26 +64,13 @@ export function Stage({ w, h, children, className, label }: { w: number; h: numb
   )
 }
 
-/** macOS-style window chrome, optionally with an address bar. */
+/**
+ * The panel a demo plays in: just the product's own surface, no browser bar or window buttons, so the eye
+ * goes to what matters. title and url are kept for screen readers only.
+ */
 export function Window({ title, url, children, className, style, dark }: { title?: string; url?: string; children: ReactNode; className?: string; style?: React.CSSProperties; dark?: boolean }) {
   return (
-    <div className={cn('absolute overflow-hidden rounded-xl border border-white/[0.1] shadow-[0_40px_100px_-30px_rgba(0,0,0,0.9),0_0_0_1px_rgba(0,0,0,0.4)]', dark ? 'bg-[#0d0c0c]' : 'bg-[#151414]', className)} style={style}>
-      <div className="flex h-9 items-center gap-3 border-b border-white/[0.07] bg-[#1a1918] px-3.5">
-        <span className="flex gap-1.5">
-          <i className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]/80" />
-          <i className="h-2.5 w-2.5 rounded-full bg-[#febc2e]/80" />
-          <i className="h-2.5 w-2.5 rounded-full bg-[#28c840]/80" />
-        </span>
-        {url ? (
-          <span className="mx-auto flex h-6 min-w-[260px] items-center justify-center gap-1.5 rounded-md bg-white/[0.05] px-3 text-[11px] text-white/45">
-            <Lock className="h-2.5 w-2.5" />
-            {url}
-          </span>
-        ) : (
-          <span className="mx-auto text-[11.5px] text-white/40">{title}</span>
-        )}
-        <span className="w-[46px]" />
-      </div>
+    <div aria-label={url ?? title} className={cn('absolute overflow-hidden rounded-xl border border-white/[0.1] shadow-[0_40px_100px_-30px_rgba(0,0,0,0.9),0_0_0_1px_rgba(0,0,0,0.4)]', dark ? 'bg-[#0d0c0c]' : 'bg-[#151414]', className)} style={style}>
       {children}
     </div>
   )
@@ -115,4 +102,68 @@ export function at<T>(frames: [number, T][], t: number): T {
   let v = frames[0][1]
   for (const [k, x] of frames) if (t >= k) v = x
   return v
+}
+
+/**
+ * A camera over the stage: eases in to a point and back out, like a zoom in a screen recording.
+ * frames are [tick, { x, y, s }] with x and y the focus point in stage pixels and s the zoom.
+ */
+export type Shot = { x: number; y: number; s: number }
+export function Camera({ w, h, frames, t, children }: { w: number; h: number; frames: [number, Shot][]; t: number; children: ReactNode }) {
+  const { x, y, s } = at(frames, t)
+  // keep the frame filled: never pan past the stage's edges
+  const tx = Math.min(0, Math.max(w - w * s, w / 2 - x * s))
+  const ty = Math.min(0, Math.max(h - h * s, h / 2 - y * s))
+  return (
+    <div className="absolute inset-0 origin-top-left will-change-transform" style={{ transform: `translate(${tx}px, ${ty}px) scale(${s})`, transition: 'transform 1100ms cubic-bezier(0.65, 0, 0.35, 1)' }}>
+      {children}
+    </div>
+  )
+}
+
+export const WIDE: Shot = { x: 0, y: 0, s: 1 }
+
+/** The Forke Mail dashboard's sidebar, with the page being shown marked. */
+export const DASH_NAV: { label: string | null; items: string[] }[] = [
+  { label: null, items: ['Overview'] },
+  { label: 'Sending', items: ['Broadcasts', 'Transactional', 'Analytics', 'Deliveries', 'Activity'] },
+  { label: 'Audience', items: ['Contacts', 'Segments', 'Topics', 'Suppressions'] },
+  { label: 'Automation', items: ['Templates', 'Workflows'] },
+  { label: 'Configuration', items: ['Domains', 'Webhooks', 'Connectors', 'API keys', 'Settings'] },
+]
+
+export function DashSidebar({ active }: { active: string }) {
+  return (
+    <div className="flex h-full w-[150px] shrink-0 flex-col gap-2.5 border-r border-white/[0.06] bg-[#121111] px-2 pt-3 text-[10.5px]">
+      <p className="px-1.5 text-[12.5px] tracking-[-0.03em]">
+        <b className="font-semibold text-white">forke<span className="text-accent">*</span></b> <span className="text-white/45">mail</span>
+      </p>
+      {DASH_NAV.map((g) => (
+        <div key={g.label ?? 'top'}>
+          {g.label && <p className="mb-0.5 px-1.5 text-[9px] text-white/30">{g.label}</p>}
+          {g.items.map((i) => (
+            <p key={i} className={cn('rounded-md px-1.5 py-[3px]', i === active ? 'bg-white/[0.07] text-white' : 'text-white/45')}>
+              {i}
+            </p>
+          ))}
+        </div>
+      ))}
+    </div>
+  )
+}
+
+/** A dashboard button with a press state, sized like the real ones. */
+export function Btn({ children, primary, pressed, className }: { children: ReactNode; primary?: boolean; pressed?: boolean; className?: string }) {
+  return (
+    <span
+      className={cn(
+        'inline-flex h-7 items-center justify-center gap-1.5 rounded-md border px-2.5 text-[11.5px] font-medium whitespace-nowrap transition-transform duration-150',
+        primary ? 'border-accent bg-accent text-[#1a0a00]' : 'border-white/[0.1] bg-white/[0.03] text-white/75',
+        pressed && 'scale-95',
+        className,
+      )}
+    >
+      {children}
+    </span>
+  )
 }
