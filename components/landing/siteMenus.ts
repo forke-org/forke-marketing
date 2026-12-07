@@ -29,7 +29,7 @@ export const SITE_MENUS: SiteMenu[] = [
       { label: "What's Forke", href: '/whats-forke', desc: 'How the marketplace works, end to end' },
       { label: 'Levels', href: '/levels', desc: 'Apprentice to Architect, and the perks' },
       { label: 'Contact', href: '/contact' },
-      { label: 'Forke Mail', href: FORKE_MAIL_EARLY_ACCESS, desc: 'Email API for developers', badge: 'Early access' },
+      { label: 'Forke Mail', href: 'https://mail.forke.space/', desc: 'Email API for developers', badge: 'Early access' },
     ],
   },
   {

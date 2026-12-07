@@ -92,6 +92,8 @@ Developers climb 25 levels in 5 tiers by earning XP from approved submissions, c
 
 ### Forke Mail plans
 
+[Compare current plans on Forke Mail](https://mail.forke.space/#pricing). The [Forke Status page](https://status.forke.space/) shows email delivery metrics for the last 24 hours, 30 days, 90 days, and all available history. The default is 30 days.
+
 Forke Mail (https://mail.forke.space) is email for developers and the agents they build with. Send receipts, sign-in codes and newsletters through one email API, with SMTP, templates, workflows, webhooks, a CLI and an MCP server. Developers can connect Claude, ChatGPT or Cursor, and test keys never deliver email. One monthly allowance covers transactional email and broadcasts.
 
 Product page: https://www.forke.space/forke-mail. Forke Mail is in early access; request an invite at https://mail.forke.space/login/?access=1. Transactional email always skips the broadcast queue. AI agents connect through the MCP server (https://mail.forke.space/mcp) or the CLI; sending real email, launching a broadcast or changing billing asks the user first, and agents never see passwords or pay.
