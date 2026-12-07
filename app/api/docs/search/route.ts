@@ -73,6 +73,15 @@ export async function POST(request: NextRequest) {
     const query = typeof input?.query === 'string' ? input.query.trim() : ''
     const history = cleanHistory(input?.history)
     const page = typeof input?.page === 'string' && /^[a-z0-9/-]{0,120}$/.test(input.page) ? input.page : ''
+    // the reader's remembered choices (currency, language, product, role); the backend keeps only known values
+    const raw = input?.prefs && typeof input.prefs === 'object' ? input.prefs : {}
+    const prefs = Object.fromEntries(
+      ['currency', 'cycle', 'language', 'product', 'role']
+        .filter((k) => typeof raw[k] === 'string' && /^[a-z]{2,12}$/i.test(raw[k]))
+        .map((k) => [k, raw[k]]),
+    )
+    // country only picks the default currency; it is not stored
+    const country = (request.headers.get('cf-ipcountry') || '').toUpperCase()
     if (query.length < 2 || query.length > 600 || !history) {
       return NextResponse.json({ error: 'invalid_query' }, { status: 400 })
     }
@@ -80,8 +89,13 @@ export async function POST(request: NextRequest) {
     const stream = (request.headers.get('accept') || '').includes('application/x-ndjson')
     const upstream = await fetch(backendURL(), {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token, ...(stream && { Accept: 'application/x-ndjson' }) },
-      body: JSON.stringify({ query, history, page }),
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer ' + token,
+        ...(stream && { Accept: 'application/x-ndjson' }),
+        ...(/^[A-Z]{2}$/.test(country) && { 'X-Forke-Country': country }),
+      },
+      body: JSON.stringify({ query, history, page, prefs }),
       cache: 'no-store',
       redirect: 'error',
       signal: AbortSignal.any([request.signal, AbortSignal.timeout(50_000)]),

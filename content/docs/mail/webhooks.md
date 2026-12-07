@@ -13,6 +13,8 @@ A webhook is a URL on your server that Forke Mail calls when something happens. 
 
 Under **Webhooks** in the dashboard, or with [`POST /api/webhooks`](/docs-demo/mail/api/webhooks/create): give a public `https` URL and the events you want. The answer includes the **signing secret**, shown only once. Store it as `FORKE_MAIL_WEBHOOK_SECRET`.
 
+::demo{name="webhook" caption="Adding an endpoint, keeping the signing secret, and the first signed deliveries."}
+
 ### Verify every request
 
 Check the signature before trusting a request (below).

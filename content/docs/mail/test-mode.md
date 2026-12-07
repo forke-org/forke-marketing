@@ -5,6 +5,8 @@ description: Test keys run every request for real but never deliver email or use
 
 Every API key is either a **test key** or a **live key**. You can tell them apart by the prefix.
 
+::demo{name="test-mode" caption="The same request with a test key and a live key."}
+
 | | Test key `fm_test_…` | Live key `fm_live_…` |
 | --- | --- | --- |
 | Requests are checked | Exactly like live | Yes |

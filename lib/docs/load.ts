@@ -65,7 +65,7 @@ export function allPaths(): string[] {
   return ['', ...ALL_ITEMS.map((i) => i.path)]
 }
 
-export type SearchEntry = { path: string; title: string; description: string; tab: string; group: string; headings: string[]; text: string; method?: string }
+export type SearchEntry = { path: string; title: string; description: string; tab: string; group: string; headings: string[]; text: string; method?: string; demos?: string[] }
 
 export const searchIndex = cache((): SearchEntry[] =>
   ALL_ITEMS.map((item) => {
@@ -80,6 +80,7 @@ export const searchIndex = cache((): SearchEntry[] =>
       headings: page?.toc.map((t) => t.text) ?? [],
       text: page ? (page.api ? `${page.api.endpoint.method} ${page.api.endpoint.path} ${page.api.endpoint.summary}` : plainText(page.blocks)).slice(0, 1200) : '',
       method: item.badge,
+      demos: page ? [...new Set([...page.source.matchAll(/::demo\{name="([\w-]+)"/g)].map((m) => m[1]))] : undefined,
     }
   }),
 )

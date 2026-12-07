@@ -3,6 +3,8 @@ title: Claude Code
 description: Add Forke Mail to Claude Code with one command, so it can set up email in the project you're working on.
 ---
 
+::demo{name="claude-code" caption="One command to add Forke Mail, a sign-in, then a test send from the chat."}
+
 :::steps
 
 ### Add the server
