@@ -20,6 +20,9 @@ import HeroFilm from './HeroFilm'
  * out of its bottom edge. The piece on the right is the wordmark's asterisk, rendered in Blender as dark glass
  * with a warm core, turning a sixth of a circle per loop.
  */
+// the render's square edges fade into the page
+const FADE = 'radial-gradient(circle at 50% 50%, black 55%, transparent 72%)'
+
 export default function MailHero() {
   return (
     <div>
@@ -69,7 +72,8 @@ export default function MailHero() {
 
           <div className="relative mx-auto aspect-square w-full max-w-[460px] lg:max-w-[560px]">
             <video
-              className="absolute inset-0 h-full w-full object-contain [mask-image:radial-gradient(circle_at_50%_50%,black_52%,transparent_71%)]"
+              className="absolute inset-0 h-full w-full object-contain"
+              style={{ mixBlendMode: 'lighten', maskImage: FADE, WebkitMaskImage: FADE }}
               autoPlay
               muted
               loop
