@@ -14,8 +14,7 @@ import Footer from '@/components/landing/Footer'
 import { Rails, RailsDecor } from '@/components/landing/primitives'
 import MailHero from '@/components/mail-landing/MailHero'
 import Quickstart from '@/components/mail-landing/Quickstart'
-import Features from '@/components/mail-landing/Features'
-import Agents from '@/components/mail-landing/Agents'
+import Platform, { Stacks } from '@/components/mail-landing/Platform'
 import Pricing from '@/components/mail-landing/Pricing'
 import Compare from '@/components/mail-landing/Compare'
 import MailFAQ from '@/components/mail-landing/MailFAQ'
@@ -44,9 +43,9 @@ export default function MailLanding() {
         <div className="relative isolate pb-10 pt-4 sm:pb-14 sm:pt-6">
           <RailsDecor />
           <Rails>
+            <Stacks />
             <Quickstart />
-            <Features />
-            <Agents />
+            <Platform />
             <Pricing />
             <Compare />
             <MailFAQ divider={false} />
