@@ -76,14 +76,21 @@ export async function POST(request: NextRequest) {
     if (query.length < 2 || query.length > 600 || !history) {
       return NextResponse.json({ error: 'invalid_query' }, { status: 400 })
     }
+    // The panel asks for a stream so it can show what the assistant is doing ("Reading the Node.js guide").
+    const stream = (request.headers.get('accept') || '').includes('application/x-ndjson')
     const upstream = await fetch(backendURL(), {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token, ...(stream && { Accept: 'application/x-ndjson' }) },
       body: JSON.stringify({ query, history, page }),
       cache: 'no-store',
       redirect: 'error',
-      signal: AbortSignal.any([request.signal, AbortSignal.timeout(34_000)]),
+      signal: AbortSignal.any([request.signal, AbortSignal.timeout(50_000)]),
     })
+    if (stream && upstream.ok && upstream.body) {
+      return new Response(upstream.body, {
+        headers: { 'Content-Type': 'application/x-ndjson; charset=utf-8', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no' },
+      })
+    }
     if (!upstream.ok) {
       const status = upstream.status === 429 ? 429 : 503
       return NextResponse.json({ error: status === 429 ? 'search_busy' : 'search_unavailable' }, { status })

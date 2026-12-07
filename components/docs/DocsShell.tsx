@@ -91,8 +91,7 @@ export default function DocsShell({ index, children }: { index: SearchEntry[]; c
           </div>
           <button onClick={() => setSearch(true)} className="mx-auto hidden h-9 w-full max-w-[420px] items-center gap-2.5 rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 text-[13px] text-white/40 transition-colors hover:border-white/[0.14] hover:bg-white/[0.05] hover:text-white/60 md:flex">
             <Search className="h-3.5 w-3.5" />
-            <span>Search docs…</span>
-            <kbd className="ml-auto rounded border border-white/[0.1] bg-white/[0.04] px-1.5 py-px font-mono text-[10.5px] text-white/40">⌘K</kbd>
+            <span>Search or ask the docs…</span>
           </button>
           <div className="ml-auto flex items-center gap-1.5 md:ml-0">
             {canAsk && (
@@ -107,7 +106,6 @@ export default function DocsShell({ index, children }: { index: SearchEntry[]; c
               >
                 <MessagesSquare className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">Ask AI</span>
-                <kbd className="hidden rounded border border-white/[0.1] px-1 font-mono text-[10px] text-white/35 lg:inline">⌘I</kbd>
               </button>
             )}
             <button onClick={() => setSearch(true)} aria-label="Search" className="flex h-9 w-9 items-center justify-center rounded-lg text-white/60 hover:bg-white/[0.05] md:hidden">
