@@ -12,6 +12,7 @@ import { NextResponse } from 'next/server'
 import { getRecentBlogs } from '@/lib/blog-actions'
 
 export const dynamic = 'force-dynamic'
+const cors = { 'Access-Control-Allow-Origin': 'https://mail.forke.space' }
 
 /** The three newest posts, for the navbar's Resources menu. Cached at the edge for five minutes. */
 export async function GET() {
@@ -24,8 +25,8 @@ export async function GET() {
       readingMinutes: r.readingMinutes,
       publishedAt: r.publishedAt ? r.publishedAt.toISOString() : null,
     }))
-    return NextResponse.json({ posts }, { headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600' } })
+    return NextResponse.json({ posts }, { headers: { ...cors, 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600' } })
   } catch {
-    return NextResponse.json({ posts: [] })
+    return NextResponse.json({ posts: [] }, { headers: cors })
   }
 }
