@@ -144,7 +144,7 @@ export function SearchDialog({ open, onClose, index, onAsk }: { open: boolean; o
                 else choose(active)
               }
             }}
-            placeholder={onAsk ? 'Search the docs or ask a question…' : 'Search Forke, Forke Mail, the API and the CLI…'}
+            placeholder={onAsk ? 'Search the docs or ask a question…' : 'Search the Forke docs…'}
             className="h-[58px] flex-1 bg-transparent text-[15.5px] text-white outline-none placeholder:text-white/30"
           />
           {query && (
@@ -240,7 +240,7 @@ export function SearchDialog({ open, onClose, index, onAsk }: { open: boolean; o
 
         <div className="flex items-center gap-3 border-t border-white/[0.06] px-4 py-2.5 text-[11px] text-white/35">
           <span>{onAsk ? 'Search pages, or ask AI for an answer with sources' : 'Search pages and sections'}</span>
-          <span className="ml-auto">For agents: <a href="/docs/llms.txt" className="text-white/55 hover:text-white">llms.txt</a> · <a href="/docs/agents/docs-for-agents" onClick={onClose} className="text-white/55 hover:text-white">docs MCP</a></span>
+          <span className="ml-auto">For agents: <a href="/docs/llms.txt" className="text-white/55 hover:text-white">llms.txt</a></span>
         </div>
       </div>
     </div>

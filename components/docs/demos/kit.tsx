@@ -123,7 +123,7 @@ export function Camera({ w, h, frames, t, children }: { w: number; h: number; fr
 
 export const WIDE: Shot = { x: 0, y: 0, s: 1 }
 
-/** The Forke Mail dashboard's sidebar, with the page being shown marked. */
+/** A dashboard sidebar, with the page being shown marked. */
 export const DASH_NAV: { label: string | null; items: string[] }[] = [
   { label: null, items: ['Overview'] },
   { label: 'Sending', items: ['Broadcasts', 'Transactional', 'Analytics', 'Deliveries', 'Activity'] },

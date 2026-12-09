@@ -33,7 +33,7 @@ import { Badge, C, Primary, Secondary, TONE, type Tone } from './dashUi'
 
 /*
  * The review system as a guided walkthrough: the six steps on the left, the active one with a progress bar running;
- * on the right, the owner's view of one submission, filmed like the Forke Mail loop (same sidebar, tokens, page
+ * on the right, the owner's view of one submission, filmed with the dashboard's look (same sidebar, tokens, page
  * header, stat strip, cards and badges) inside a window that bleeds off a painting's right and bottom edges, like the
  * "How it works" cards. A camera frames each beat and a cursor clicks through it. Everything is derived from
  * (step, time), so clicking a step jumps straight to it. It only plays while on screen.
@@ -49,7 +49,7 @@ const STEPS = [
   { title: 'Merge & pay', desc: 'The owner merges, and the escrow releases to your UPI.', ms: 7500 },
 ]
 
-// ---------------------------------------------------------------- the dashboard's look (as in Forke Mail)
+// ---------------------------------------------------------------- the dashboard's look
 
 const W = 960
 const H = 600

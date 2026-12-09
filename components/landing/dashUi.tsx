@@ -13,7 +13,7 @@ import type { LucideIcon } from 'lucide-react'
 import { cn } from './primitives'
 
 /**
- * The Forke dashboard look, as in forke-mail/frontend: the tokens and the few pieces the landing page's filmed screens
+ * The Forke dashboard look: the tokens and the few pieces the landing page's filmed screens
  * are built from (badges, buttons, cards, stat strips).
  */
 

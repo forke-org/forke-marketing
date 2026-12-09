@@ -15,7 +15,7 @@ import LegalPage, { Columns, List } from '@/components/legal/LegalPage'
 export const metadata: Metadata = {
   title: 'Privacy Policy',
   description:
-    'Read the Forke Privacy Policy to understand how we collect, use, and protect your data across Forke and Forke Mail.',
+    'Read the Forke Privacy Policy to understand how we collect, use, and protect your data on Forke.',
   alternates: { canonical: '/privacy' },
 }
 
@@ -30,7 +30,7 @@ export default function PrivacyPage() {
       intro={
         <p>
           At Forke, your privacy matters. This policy explains how we collect, use, store and protect your information
-          when you use Forke (forke.space) and Forke Mail (mail.forke.space), in line with India&rsquo;s Digital
+          when you use Forke (forke.space), in line with India&rsquo;s Digital
           Personal Data Protection (DPDP) Act, 2023 and modern data privacy practice.
         </p>
       }
@@ -40,8 +40,7 @@ export default function PrivacyPage() {
           title: 'Introduction & consent',
           body: (
             <p>
-              Forke operates a developer micro-task marketplace (forke.space) and the Forke Mail email delivery platform
-              (mail.forke.space). By registering an account, creating a Forke Mail workspace, linking third-party
+              Forke operates a developer micro-task marketplace (forke.space). By registering an account, linking third-party
               authentication services, or interacting with our platform, you explicitly consent to the collection,
               processing and storage of your personal data as outlined in this policy.
             </p>
@@ -54,13 +53,12 @@ export default function PrivacyPage() {
             <Columns
               cols={[
                 {
-                  title: 'Personal & workspace data',
+                  title: 'Personal data',
                   items: [
                     'Full name, username and email address',
                     'GitHub profile information (for Forke marketplace accounts)',
-                    'Billing region, GSTIN (optional) and Razorpay customer/subscription identifiers',
+                    'Billing region, GSTIN (optional) and Razorpay customer identifiers',
                     'Payout details (UPI ID / VPA, bank account details) for task contributors',
-                    'Forke Mail workspace data: verified domains, API key prefixes/hashes, templates, contacts and message metadata',
                   ],
                 },
                 {
@@ -69,7 +67,7 @@ export default function PrivacyPage() {
                     'Browser type and operating system',
                     'A one-way hashed IP address and general location, kept on sign-in and sign-up for security and fraud prevention only (we do not store your raw IP), purged after 90 days',
                     'Pages visited, time spent and navigation paths',
-                    'Email delivery events (queued, delivered, opens, clicks, bounces, complaints) and webhook delivery logs',
+                    'Delivery events (delivered, opens, clicks, bounces, complaints) for the emails we send you',
                     'Referral source: marketing channel, campaign tags (UTM) and referring website at signup',
                   ],
                 },
@@ -98,12 +96,12 @@ export default function PrivacyPage() {
                   </>,
                   <>
                     <strong>Payments & settlements (Razorpay):</strong> processes bounty deposits, payouts, UPI
-                    settlements, and Forke Mail subscriptions and extra-email charges. We never store full
+                    settlements. We never store full
                     card numbers or banking secrets on our servers.
                   </>,
                   <>
-                    <strong>Email delivery infrastructure (Amazon SES &amp; OCI Email Delivery):</strong> routes
-                    transactional and broadcast emails sent via Forke Mail and delivers bounce/complaint feedback.
+                    <strong>Email delivery (senvor):</strong> sends our account, task and newsletter emails and
+                    reports delivery, bounce and complaint feedback.
                   </>,
                   <>
                     <strong>Analytics (Google Analytics 4):</strong> helps us understand aggregate traffic, page views and
@@ -137,9 +135,7 @@ export default function PrivacyPage() {
           title: 'Data retention',
           body: (
             <p>
-              We keep your personal information for as long as your account is active. On Forke Mail, delivery and
-              webhook event logs are retained according to your plan (30 days on Free and Starter, 60 days on Pro, and
-              90 days on Scale and Enterprise). If you delete your account or workspace, we erase or anonymise your
+              We keep your personal information for as long as your account is active. If you delete your account, we erase or anonymise your
               personal data within 30 days, except where the law requires us to keep certain records (such as tax
               invoices, GST records, payment settlement audits or dispute history) for up to 5 years under applicable
               Indian fiscal regulations.

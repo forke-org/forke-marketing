@@ -15,9 +15,9 @@ import Link from 'next/link'
 import { ArrowRight, ArrowUp, ArrowUpRight, Check, Copy, CornerDownRight, FileText, LifeBuoy, Maximize2, MessagesSquare, Minimize2, Pencil, Terminal, RefreshCw, RotateCcw, SlidersHorizontal, ThumbsDown, ThumbsUp, X } from 'lucide-react'
 import { cn } from '@/lib/utils/cn'
 import type { SearchEntry } from '@/lib/docs/load'
-import { Blocks, CODE_LANGS, EMPTY_VALUES, hasSampleCode, loadValues, Markdown, saveValues, type Block, type LinkRef, type Prefs, type SetPref, type Values } from './AnswerBlocks'
+import { Blocks, EMPTY_VALUES, loadValues, Markdown, saveValues, type Block, type LinkRef, type Prefs, type SetPref, type Values } from './AnswerBlocks'
 import { Thinking } from './Thinking'
-import { actionsFor, ActionRow, ConnectCard, DemoCard, MCP_URL, wantsConnect } from './AnswerExtras'
+import { DemoCard } from './AnswerExtras'
 
 /**
  * Ask AI. Answers come from the Go backend (Bedrock tools over the docs, live plans, the API spec and
@@ -44,19 +44,13 @@ const STORE = 'forke-docs-assistant'
 const PREFS = 'forke-docs-prefs'
 
 const PREF_LABEL: Record<string, Record<string, string>> = {
-  currency: { INR: '₹ INR', USD: '$ USD' },
-  cycle: { monthly: 'Monthly', yearly: 'Yearly' },
-  language: Object.fromEntries([...CODE_LANGS.map((l) => [l.id, l.label]), ['nextjs', 'Next.js'], ['express', 'Express'], ['django', 'Django'], ['laravel', 'Laravel'], ['rails', 'Rails'], ['java', 'Java'], ['dotnet', '.NET'], ['rust', 'Rust']]),
-  product: { mail: 'Forke Mail', cli: 'CLI', agents: 'AI app', forke: 'Forke tasks' },
+  product: { forke: 'Forke tasks' },
   role: { developer: 'Developer', founder: 'Founder' },
 }
 const SITE = 'https://www.forke.space'
 
 const STARTERS: Record<string, string[]> = {
   forke: ['How do I claim my first task?', 'How does the review pipeline decide a verdict?', 'When do I get paid, and how?'],
-  mail: ['How do I send my first email from Node.js?', 'Which plan fits 50,000 emails a month?', 'How do I verify my domain?'],
-  api: ['What fields does the send email endpoint accept?', 'How do webhooks get signed?', 'How do I stop a retry sending twice?'],
-  agents: ['How do I connect Claude to Forke Mail?', 'What can my agent do without asking me?', 'How do I install the CLI?'],
 }
 
 /** A docs page for a cited URL, so answers can show real page cards. */
@@ -342,7 +336,7 @@ export function Assistant({
           <div>
             <p className="text-[20px] font-medium tracking-[-0.02em] text-white">How can I help?</p>
             <p className="mt-1.5 text-[13.5px] leading-6 text-white/50">
-              Ask about Forke, Forke Mail, the API, plans or connecting your AI app. I read the docs, live pricing, the API reference and status, then answer with code, tables and links.
+              Ask about claiming tasks, reviews, escrow or payouts. I read the docs and live status, then answer with steps, tables and links.
             </p>
             {current && (
               <button
@@ -413,13 +407,7 @@ export function Assistant({
             <span className="text-[10.5px] text-white/30">Answering for</span>
             {(Object.entries(prefs) as [keyof Prefs, string][]).map(([k, v]) => (
               <span key={k} className="inline-flex items-center gap-1 rounded-full border border-white/[0.09] bg-white/[0.03] py-0.5 pl-2 pr-1 text-[11px] text-white/70">
-                {k === 'currency' ? (
-                  <button type="button" onClick={() => setPref('currency', v === 'INR' ? 'USD' : 'INR')} title="Switch currency" className="hover:text-white">
-                    {PREF_LABEL.currency[v] ?? v}
-                  </button>
-                ) : (
-                  PREF_LABEL[k]?.[v] ?? v
-                )}
+                {PREF_LABEL[k]?.[v] ?? v}
                 <button type="button" onClick={() => setPref(k, undefined)} aria-label={`Forget ${k}`} className="grid h-4 w-4 place-items-center rounded-full text-white/35 hover:bg-white/[0.08] hover:text-white">
                   <X className="h-2.5 w-2.5" />
                 </button>
@@ -458,39 +446,6 @@ export function Assistant({
 }
 
 /** The reader's own from-address, recipient and domain, swapped into every code example. */
-function ValuesBar({ values, onChange }: { values: Values; onChange: (v: Values) => void }) {
-  const [open, setOpen] = useState(false)
-  const filled = Object.values(values).filter(Boolean).length
-  const field = (key: keyof Values, label: string, placeholder: string) => (
-    <label className="block">
-      <span className="text-[10.5px] text-white/40">{label}</span>
-      <input
-        value={values[key]}
-        onChange={(e) => onChange({ ...values, [key]: e.target.value.slice(0, 120) })}
-        placeholder={placeholder}
-        spellCheck={false}
-        className="mt-0.5 h-8 w-full rounded-md border border-white/[0.09] bg-black/20 px-2 font-mono text-[12px] text-white placeholder:text-white/25 focus:border-accent/50 focus:outline-none"
-      />
-    </label>
-  )
-  return (
-    <div className="my-2 rounded-xl border border-white/[0.07] bg-white/[0.015]">
-      <button type="button" onClick={() => setOpen((o) => !o)} className="flex w-full items-center gap-2 px-3 py-2 text-left text-[12px] text-white/60 hover:text-white">
-        <SlidersHorizontal className="h-3.5 w-3.5 text-accent-text" />
-        Use your own values in the code
-        <span className="ml-auto font-mono text-[10.5px] text-white/35">{filled ? `${filled} set` : 'optional'}</span>
-      </button>
-      {open && (
-        <div className="grid grid-cols-2 gap-2 border-t border-white/[0.06] px-3 py-2.5">
-          {field('from', 'From address', 'hi@yourapp.com')}
-          {field('to', 'Send a test to', 'you@yourapp.com')}
-          {field('domain', 'Your domain', 'yourapp.com')}
-          {field('name', 'Sender name', 'Your App')}
-        </div>
-      )}
-    </div>
-  )
-}
 
 /** The last row of a clarifying question: tap it and it becomes a box for the reader's own answer. */
 function OtherOption({ onSend }: { onSend: (q: string) => void }) {
@@ -612,7 +567,6 @@ function Answer({
   const answered = !message.failed && (blocks.length > 0 || message.citations.length > 0)
   return (
     <div className="animate-[docs-in_0.2s_ease-out]">
-      {blocks.length > 0 && hasSampleCode(blocks) && <ValuesBar values={values} onChange={onValues} />}
       {blocks.length > 0 ? (
         <Blocks blocks={blocks} cite={cite} values={values} prefs={prefs} onPref={onPref} pageCard={(l: LinkRef) => card(l.title, l.source_url)} />
       ) : (
@@ -712,7 +666,6 @@ function citedPaths(message: Reply) {
     try {
       const u = new URL(c.url, SITE)
       if (u.pathname.startsWith('/docs')) out.push(u.pathname.replace(/^\/docs\/?/, '').replace(/\/$/, ''))
-      else if (u.hash === '#pricing') out.push('forke-mail#pricing')
     } catch {}
   }
   return [...new Set(out)]
@@ -720,31 +673,18 @@ function citedPaths(message: Reply) {
 
 function Extras({ message, byPath }: { message: Reply; byPath: Map<string, SearchEntry> }) {
   const paths = citedPaths(message)
-  const question = message.question ?? ''
-  const blocks = message.blocks ?? []
-  const connect = wantsConnect(question, paths)
-  // the first cited page with a demo, unless the answer already shows that thing live
-  const withDemo = paths
+  // the first cited page with a demo
+  const demo = paths
     .slice(0, 2)
-    .filter((p) => !connect || p.startsWith('agents/'))
     .map((p) => byPath.get(p))
     .find((e) => e?.demos?.length)
-  const demo = withDemo && !(withDemo.demos![0] === 'connect' && connect) && !blocks.some((b) => b.type === 'dns_check') ? withDemo : undefined
-  const actions = actionsFor(paths)
-  if (!connect && !demo && !actions.length) return null
-  return (
-    <>
-      {connect && <ConnectCard question={question} paths={paths} />}
-      {demo && <DemoCard name={demo.demos![0]} title={demo.title} href={`/docs/${demo.path}`} />}
-      <ActionRow actions={actions} />
-    </>
-  )
+  return demo ? <DemoCard name={demo.demos![0]} title={demo.title} href={`/docs/${demo.path}`} /> : null
 }
 
 /** The answer as a prompt a reader can paste into their own AI app, with the sources to read. */
 function asPrompt(m: Reply) {
   const links = m.citations.map((c) => `- ${c.title}: ${c.url}`).join('\n')
-  return `Help me with this in my project, using Forke's docs as the source of truth.\n\nMy question: ${m.question ?? ''}\n\nWhat the Forke docs say:\n${m.content}\n${links ? `\nRead these pages first:\n${links}\n` : ''}\nIf Forke Mail is connected (${MCP_URL}), use its tools; ask me before anything that sends real email or creates keys.`
+  return `Help me with this in my project, using Forke's docs as the source of truth.\n\nMy question: ${m.question ?? ''}\n\nWhat the Forke docs say:\n${m.content}\n${links ? `\nRead these pages first:\n${links}\n` : ''}`
 }
 
 function supportMail(m: Reply) {

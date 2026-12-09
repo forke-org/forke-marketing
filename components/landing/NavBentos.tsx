@@ -13,11 +13,10 @@
 import Link from 'next/link'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { ArrowUpRight, Check, Copy } from 'lucide-react'
-import MailVideo from './MailVideo'
 import { dither } from './dither'
 import { cn } from './primitives'
 import { formatBlogDate } from '@/components/blog/BlogCard'
-import { FORKE_MAIL_EARLY_ACCESS, type SiteLink } from './siteMenus'
+import { type SiteLink } from './siteMenus'
 
 /**
  * The right-hand side of each navbar menu: small coded UIs, no screenshots. Every bento fills the panel's fixed
@@ -38,54 +37,6 @@ export function SoonBadge({ label = 'Soon' }: { label?: string }) {
         className="pointer-events-none absolute inset-y-0 left-0 w-1/2 -translate-x-full animate-[badge-shine_3.2s_ease-in-out_infinite] bg-gradient-to-r from-transparent via-white/55 to-transparent"
       />
     </span>
-  )
-}
-
-// ---------------------------------------------------------------- Company: Forke Mail
-
-/** The Forke Mail promo: the pitch on the left, a short directed loop of the real dashboard on the right. */
-export function ForkeMailPromo({ active }: { active: boolean }) {
-  return (
-    <div className="grid h-full grid-cols-12 gap-2">
-      <div className={cn(tile, 'col-span-4 flex flex-col p-4')}>
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -left-16 -top-20 h-56 w-56 rounded-full"
-          style={{ background: 'radial-gradient(closest-side, rgba(255,122,0,0.14), transparent)' }}
-        />
-        <div className="flex items-center gap-2">
-          <span className="flex items-baseline gap-1 text-[16px] tracking-[-0.04em]">
-            <span className="font-semibold text-white">
-              forke<span className="text-accent">*</span>
-            </span>
-            <span className="text-white/50">mail</span>
-          </span>
-          <SoonBadge label="Early access" />
-        </div>
-        <p className="mt-3 text-[16px] font-medium leading-snug tracking-[-0.02em] text-white">
-          Email for developers.
-          <span className="block text-white/45">Transactional and broadcasts, one API.</span>
-        </p>
-        <ul className="mb-4 mt-3 space-y-1.5 text-[12px] text-white/60">
-          {['Codes and receipts skip the queue', 'One-click unsubscribe on broadcasts', 'DKIM, SPF and DMARC, guided', 'Bounces suppressed for you'].map((f) => (
-            <li key={f} className="flex items-center gap-2">
-              <Check className="h-3 w-3 shrink-0 text-accent-text" /> {f}
-            </li>
-          ))}
-        </ul>
-        <a
-          href={FORKE_MAIL_EARLY_ACCESS}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-auto inline-flex h-8 items-center gap-2 self-start rounded-lg border border-white/[0.08] bg-white/[0.04] px-3 text-[12px] text-white/70 transition-colors hover:border-accent/40 hover:text-white"
-        >
-          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent" /> Request early access
-        </a>
-      </div>
-      <div className={cn(tile, 'col-span-8')}>
-        <MailVideo active={active} />
-      </div>
-    </div>
   )
 }
 

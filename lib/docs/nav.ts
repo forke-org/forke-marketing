@@ -8,8 +8,6 @@
  * commercial license from Forke Inc. is strictly prohibited.
  */
 
-import { API_GROUPS } from './api-spec'
-import { LANGUAGE_GUIDES } from './languages'
 
 /**
  * The docs information architecture: product tabs → sidebar groups → pages.
@@ -99,152 +97,7 @@ export const TABS: Tab[] = [
       },
     ],
   },
-  {
-    id: 'mail',
-    title: 'Forke Mail',
-    icon: 'Mail',
-    root: 'mail',
-    description: 'Email API for developers and agents',
-    groups: [
-      {
-        title: 'Get started',
-        items: [
-          item('mail', 'Introduction', 'BookOpen'),
-          item('mail/quickstart', 'Quickstart', 'Rocket'),
-          item('mail/concepts', 'How Forke Mail works', 'Workflow'),
-          item('mail/test-mode', 'Test mode & live mode', 'FlaskConical'),
-        ],
-      },
-      {
-        title: 'Send with your stack',
-        items: [item('mail/languages', 'All languages', 'Languages'), ...LANGUAGE_GUIDES.map((l) => item(`mail/send-with-${l.id}`, l.name, l.id))],
-      },
-      {
-        title: 'Domains',
-        items: [
-          item('mail/domains', 'Add & verify a domain', 'Globe'),
-          item('mail/dns-providers', 'DNS provider guides', 'Server'),
-          item('mail/deliverability', 'Deliverability', 'Inbox'),
-        ],
-      },
-      {
-        title: 'Sending',
-        items: [
-          item('mail/sending', 'Transactional email', 'Send'),
-          item('mail/templates', 'Templates', 'LayoutTemplate'),
-          item('mail/idempotency', 'Retries & idempotency', 'RefreshCw'),
-          item('mail/tracking', 'Open & click tracking', 'MousePointerClick'),
-        ],
-      },
-      {
-        title: 'Audience',
-        items: [
-          item('mail/contacts', 'Contacts & import', 'Users'),
-          item('mail/events', 'Events', 'Activity'),
-          item('mail/segments', 'Segments', 'Filter'),
-          item('mail/topics', 'Topics & unsubscribes', 'BellOff'),
-          item('mail/suppressions', 'Suppressions', 'Ban'),
-        ],
-      },
-      {
-        title: 'Marketing',
-        items: [
-          item('mail/broadcasts', 'Broadcasts', 'Megaphone'),
-          item('mail/workflows', 'Workflows', 'GitMerge'),
-        ],
-      },
-      {
-        title: 'Monitor',
-        items: [
-          item('mail/deliveries', 'Deliveries & timelines', 'ListChecks'),
-          item('mail/analytics', 'Analytics', 'ChartColumn'),
-          item('mail/webhooks', 'Webhooks', 'Webhook'),
-          item('mail/reputation', 'Reputation & alerts', 'Gauge'),
-        ],
-      },
-      {
-        title: 'Account',
-        items: [
-          item('mail/projects-and-team', 'Projects & team', 'Building2'),
-          item('mail/api-keys', 'API keys', 'KeyRound'),
-          item('mail/limits-and-credits', 'Credits, limits & warm-up', 'Coins'),
-          item('mail/migrate', 'Migrate to Forke Mail', 'ArrowRightLeft'),
-          item('mail/troubleshooting', 'Troubleshooting', 'Wrench'),
-        ],
-      },
-    ],
-  },
-  {
-    id: 'api',
-    title: 'Mail API',
-    icon: 'Braces',
-    root: 'mail/api',
-    description: 'HTTP API reference',
-    groups: [
-      {
-        title: 'Using the API',
-        items: [
-          item('mail/api', 'Introduction', 'BookOpen'),
-          item('mail/api/authentication', 'Authentication', 'KeyRound'),
-          item('mail/api/errors', 'Errors', 'TriangleAlert'),
-          item('mail/api/rate-limits', 'Rate limits', 'Timer'),
-          item('mail/api/pagination', 'Pagination', 'ListOrdered'),
-        ],
-      },
-      ...API_GROUPS.map((g) => ({
-        title: g.title,
-        items: g.endpoints.map((e) => item(`mail/api/${g.id}/${e.id}`, e.title, undefined, e.method)),
-      })),
-    ],
-  },
-  {
-    id: 'agents',
-    title: 'Agents & CLI',
-    icon: 'Plug',
-    root: 'agents',
-    description: 'MCP server, CLI and prompts',
-    groups: [
-      {
-        title: 'Get started',
-        items: [
-          item('agents', 'Overview', 'BookOpen'),
-          item('agents/quickstart', 'Quickstart', 'Rocket'),
-          item('agents/safety', 'Safety & confirmations', 'ShieldCheck'),
-        ],
-      },
-      {
-        title: 'Connect your app',
-        items: [
-          item('agents/claude', 'Claude', 'claude'),
-          item('agents/chatgpt', 'ChatGPT', 'openai'),
-          item('agents/claude-code', 'Claude Code', 'claudecode'),
-          item('agents/cursor', 'Cursor, VS Code & others', 'cursor'),
-          item('agents/servers-and-ci', 'Servers, CI & frameworks', 'Server'),
-        ],
-      },
-      {
-        title: 'Use it',
-        items: [
-          item('agents/prompts', 'Prompt library', 'Wand'),
-          item('agents/tools', 'Tools reference', 'Hammer'),
-        ],
-      },
-      {
-        title: 'CLI',
-        items: [
-          item('agents/cli', 'Install & sign in', 'Download'),
-          item('agents/cli-commands', 'Commands', 'Terminal'),
-        ],
-      },
-      {
-        title: 'Advanced',
-        items: [
-          item('agents/build-a-client', 'Build your own MCP client', 'Plug'),
-          item('agents/docs-for-agents', 'These docs, for agents', 'FileCode'),
-        ],
-      },
-    ],
-  },
+
 ]
 
 export const ALL_ITEMS: (NavItem & { tab: string; group: string })[] = TABS.flatMap((t) => t.groups.flatMap((g) => g.items.map((i) => ({ ...i, tab: t.id, group: g.title }))))
@@ -290,10 +143,4 @@ export const LEGACY: Record<string, string> = {
   'refunds-and-disputes': 'forke/refunds-disputes',
   'platform-policies': 'forke/policies',
   'getting-support': 'forke/support',
-  'forke-mail': 'mail',
-  'forke-mail-connect': 'agents/quickstart',
-  'forke-mail-safety': 'agents/safety',
-  'forke-mail-tools': 'agents/tools',
-  'forke-mail-cli': 'agents/cli',
-  'forke-mail-api': 'mail/api',
 }

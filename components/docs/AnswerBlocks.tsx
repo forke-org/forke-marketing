@@ -20,42 +20,22 @@ import { MethodBadge } from './DocsShell'
 /* The typed answer blocks the docs assistant returns, and how each one is drawn. */
 
 export type Step = { title: string; detail?: string }
-export type PlanCard = { id: string; name: string; price: string; period: string; emails: string; highlights: string[]; popular?: boolean }
-export type Series = { name: string; points: [number, number][] }
-export type Param = { name: string; in: string; type: string; required: boolean; description: string }
-export type Endpoint = { method: string; path: string; summary: string; params: Param[]; example?: string; responses: string[] }
 export type Status = { name: string; state: string; uptime_30d: string }
 export type LinkRef = { title: string; source_url: string }
-export type RawPlan = { id: string; name: string; emails: number; contacts: number; usd_month: number; inr_month: number; usd_extra: number; inr_extra: number; extra_ok: boolean; custom?: boolean }
 
 /** What the reader has chosen once and shouldn't be asked again. */
-export type Prefs = { currency?: 'USD' | 'INR'; cycle?: 'monthly' | 'yearly'; language?: string; product?: string; role?: string }
+export type Prefs = { product?: string; role?: string }
 export type SetPref = (key: keyof Prefs, value: string | undefined) => void
-
-/** The language guides offered as tabs on code from a guide. */
-export const CODE_LANGS: { id: string; label: string }[] = [
-  { id: 'nodejs', label: 'Node.js' },
-  { id: 'python', label: 'Python' },
-  { id: 'php', label: 'PHP' },
-  { id: 'go', label: 'Go' },
-  { id: 'ruby', label: 'Ruby' },
-  { id: 'curl', label: 'cURL' },
-]
 
 export type Block =
   | { type: 'markdown'; text: string }
   | { type: 'callout'; text: string; tone?: 'tip' | 'warning' | 'note' }
-  | { type: 'code'; code: string; language?: string; title?: string; guide?: string; index?: number }
+  | { type: 'code'; code: string; language?: string; title?: string }
   | { type: 'table'; columns: string[]; rows: string[][]; caption?: string }
   | { type: 'steps'; items: Step[]; title?: string }
-  | { type: 'pricing'; plans: PlanCard[]; currency?: string; cycle?: string; title?: string; variants?: Record<string, PlanCard[]>; raw?: RawPlan[]; emails?: number }
-  | { type: 'chart'; series: Series[]; title?: string; x_label?: string; y_label?: string; currency?: string }
-  | { type: 'endpoint'; endpoint: Endpoint }
   | { type: 'status'; status: Status[] }
   | { type: 'pages'; links: LinkRef[] }
-  | { type: 'dns_check'; domain: string; dns: DnsRow[] }
 
-export type DnsRow = { record: string; name: string; expected: string; found?: string; state: 'ok' | 'missing' | 'warn' | 'info'; note?: string }
 
 const SITE = 'https://www.forke.space'
 
@@ -242,58 +222,8 @@ export function CodeBlock({ code, language = '', title, values }: { code: string
 
 const samples = new Map<string, Promise<{ language: string; code: string; title?: string }[]>>()
 
-function loadSamples(lang: string) {
-  if (!samples.has(lang)) {
-    samples.set(lang, fetch(`/api/docs/sample?lang=${lang}`).then((r) => (r.ok ? r.json() : { samples: [] })).then((d) => d.samples ?? []).catch(() => []))
-  }
-  return samples.get(lang)!
-}
 
 /** Code from a language guide, with tabs to see the same example in another language. */
-function GuideCode({ block, values, prefs, onPref }: { block: Extract<Block, { type: 'code' }>; values?: Values; prefs?: Prefs; onPref?: SetPref }) {
-  const [lang, setLang] = useState(block.guide!)
-  const [shown, setShown] = useState({ code: block.code, language: block.language, title: block.title })
-  const [loading, setLoading] = useState(false)
-  const tabs = CODE_LANGS.some((l) => l.id === block.guide) ? CODE_LANGS : [{ id: block.guide!, label: block.guide! }, ...CODE_LANGS]
-  const pick = async (id: string) => {
-    if (id === lang) return
-    setLang(id)
-    onPref?.('language', id)
-    if (id === block.guide) {
-      setShown({ code: block.code, language: block.language, title: block.title })
-      return
-    }
-    setLoading(true)
-    const list = await loadSamples(id)
-    const sample = list[block.index ?? 0] ?? list[0]
-    if (sample) setShown({ code: sample.code, language: sample.language, title: sample.title })
-    setLoading(false)
-  }
-  void prefs
-  return (
-    <div className="my-3">
-      <div className="docs-scroll-x -mb-px flex gap-0.5 overflow-x-auto">
-        {tabs.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            onClick={() => pick(t.id)}
-            className={cn(
-              'shrink-0 rounded-t-lg border border-b-0 px-2.5 py-1 text-[11.5px] transition-colors',
-              t.id === lang ? 'border-white/[0.08] bg-[#101010] text-white' : 'border-transparent text-white/40 hover:text-white/75',
-            )}
-          >
-            {t.label}
-          </button>
-        ))}
-        {loading && <span className="self-center pl-2 text-[11px] text-white/35">Loading…</span>}
-      </div>
-      <div className="[&>div]:mt-0 [&>div]:rounded-tl-none">
-        <CodeBlock code={shown.code} language={shown.language} title={shown.title} values={values} />
-      </div>
-    </div>
-  )
-}
 
 /* ----------------------------------------------------------------- table, steps, callout */
 
@@ -381,233 +311,19 @@ function Callout({ text, tone = 'note', cite }: { text: string; tone?: string; c
 
 /* ----------------------------------------------------------------- live data blocks */
 
-function Toggle<T extends string>({ value, options, onChange }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void }) {
-  return (
-    <div className="inline-flex rounded-lg border border-white/[0.08] bg-black/20 p-0.5">
-      {options.map((o) => (
-        <button
-          key={o.value}
-          type="button"
-          onClick={() => onChange(o.value)}
-          className={cn('rounded-md px-2 py-0.5 text-[11px] transition-colors', value === o.value ? 'bg-white/[0.1] text-white' : 'text-white/45 hover:text-white')}
-        >
-          {o.label}
-        </button>
-      ))}
-    </div>
-  )
-}
 
 const money = (currency: string, minor: number) =>
   currency === 'INR' ? '₹' + Math.round(minor / 100).toLocaleString('en-IN') : '$' + (minor % 100 ? (minor / 100).toFixed(2) : (minor / 100).toLocaleString('en-US'))
 
 /** The cheapest self-serve plan for a volume, counting extra emails (up to 20% over the plan). */
-function bestPlan(raw: RawPlan[], emails: number, currency: string) {
-  let best: { plan: RawPlan; cost: number } | null = null
-  for (const p of raw) {
-    if (p.custom) continue
-    let cost = currency === 'INR' ? p.inr_month : p.usd_month
-    if (emails > p.emails) {
-      if (!p.extra_ok || emails > p.emails * 1.2) continue
-      cost += Math.ceil((emails - p.emails) / 1000) * (currency === 'INR' ? p.inr_extra : p.usd_extra)
-    }
-    if (!best || cost < best.cost) best = { plan: p, cost }
-  }
-  return best
-}
 
 const STOPS = [1000, 3000, 5000, 10000, 20000, 30000, 45000, 60000, 72000, 100000, 150000, 200000, 240000]
 
-function PlanCards({ plans }: { plans: PlanCard[] }) {
-  return (
-    <div className={cn('grid gap-2', plans.length > 1 && 'grid-cols-2')}>
-      {plans.map((p) => (
-        <div key={p.id} className={cn('relative rounded-xl border p-3 transition-colors', p.popular ? 'border-accent/40 bg-accent/[0.06]' : 'border-white/[0.08] bg-white/[0.02]')}>
-          {p.popular && <span className="absolute right-2.5 top-2.5 rounded-full bg-accent/15 px-1.5 py-0.5 font-mono text-[9.5px] uppercase tracking-wide text-accent-text">Popular</span>}
-          <p className="text-[12.5px] font-medium text-white/80">{p.name}</p>
-          <p className="mt-1 text-[20px] font-medium tracking-[-0.02em] text-white">
-            {p.price} <span className="text-[11px] font-normal text-white/40">{p.period}</span>
-          </p>
-          <p className="mt-1 text-[12px] text-accent-text">{p.emails}</p>
-          <ul className="mt-2 space-y-1">
-            {p.highlights.map((h) => (
-              <li key={h} className="flex items-start gap-1.5 text-[11.5px] leading-4 text-white/55">
-                <Check className="mt-px h-3 w-3 shrink-0 text-white/35" />
-                {h}
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
-    </div>
-  )
-}
 
-function PricingBlock({ block, prefs, onPref }: { block: Extract<Block, { type: 'pricing' }>; prefs?: Prefs; onPref?: SetPref }) {
-  const [currency, setCurrency] = useState<'USD' | 'INR'>(prefs?.currency ?? (block.currency === 'INR' ? 'INR' : 'USD'))
-  const [cycle, setCycle] = useState<'monthly' | 'yearly'>(prefs?.cycle ?? (block.cycle === 'yearly' ? 'yearly' : 'monthly'))
-  const [emails, setEmails] = useState(block.emails ?? 0)
-  const isFit = Boolean(block.emails && block.raw?.length)
-  const pickCurrency = (c: 'USD' | 'INR') => {
-    setCurrency(c)
-    onPref?.('currency', c)
-  }
-  const pickCycle = (c: 'monthly' | 'yearly') => {
-    setCycle(c)
-    onPref?.('cycle', c)
-  }
-  let plans = block.variants?.[`${currency}-${cycle}`] ?? block.plans
-  let title = block.title
-  if (isFit) {
-    const fit = bestPlan(block.raw!, emails, currency)
-    const card = fit && (block.variants?.[`${currency}-monthly`] ?? block.plans).find((p) => p.id === fit.plan.id)
-    plans = fit && card ? [{ ...card, price: money(currency, fit.cost), period: 'a month in total', popular: false }] : []
-    title = `Best fit for ${emails.toLocaleString('en-US')} emails a month`
-  }
-  const stop = STOPS.reduce((best, v, i) => (Math.abs(v - emails) < Math.abs(STOPS[best] - emails) ? i : best), 0)
-  return (
-    <div className="my-3">
-      <div className="mb-2 flex flex-wrap items-center gap-2">
-        {title && <p className="mr-auto text-[12px] font-medium text-white/60">{title}</p>}
-        {!title && <span className="mr-auto" />}
-        {block.variants && !isFit && <Toggle value={cycle} onChange={pickCycle} options={[{ value: 'monthly', label: 'Monthly' }, { value: 'yearly', label: 'Yearly' }]} />}
-        {(block.variants || block.raw) && <Toggle value={currency} onChange={pickCurrency} options={[{ value: 'INR', label: '₹ INR' }, { value: 'USD', label: '$ USD' }]} />}
-      </div>
-      {isFit && (
-        <div className="mb-2 rounded-xl border border-white/[0.07] bg-white/[0.015] px-3 py-2.5">
-          <div className="flex items-center justify-between text-[11.5px] text-white/50">
-            <span>Emails a month</span>
-            <span className="font-mono text-white">{emails.toLocaleString('en-US')}</span>
-          </div>
-          <input
-            type="range"
-            min={0}
-            max={STOPS.length - 1}
-            step={1}
-            value={stop}
-            onChange={(e) => setEmails(STOPS[Number(e.target.value)])}
-            aria-label="Emails a month"
-            className="mt-2 w-full accent-[#FF7A00]"
-          />
-        </div>
-      )}
-      {plans.length ? <PlanCards plans={plans} /> : <p className="rounded-xl border border-white/[0.08] px-3 py-3 text-[12.5px] text-white/60">Above the self-serve plans: Enterprise is arranged with the team at support@forke.space.</p>}
-      <a href={`${SITE}/forke-mail#pricing`} className="mt-2 inline-flex items-center gap-1 text-[11.5px] text-white/45 hover:text-white">
-        Live from Forke Mail pricing <ArrowUpRight className="h-3 w-3" />
-      </a>
-    </div>
-  )
-}
 
 const SERIES_COLORS = ['#FF7A00', '#FFA347', '#7DD3FC', '#A78BFA', '#34D399']
 
-function ChartBlock({ series, title, x_label, y_label, currency }: { series: Series[]; title?: string; x_label?: string; y_label?: string; currency?: string }) {
-  const [hover, setHover] = useState<number | null>(null)
-  const W = 400
-  const H = 190
-  const pad = { l: 44, r: 10, t: 10, b: 26 }
-  const xs = series.flatMap((s) => s.points.map((p) => p[0]))
-  const ys = series.flatMap((s) => s.points.map((p) => p[1]))
-  const xMax = Math.max(1, ...xs)
-  const yMax = Math.max(1, ...ys) * 1.1
-  const sx = (x: number) => pad.l + (x / xMax) * (W - pad.l - pad.r)
-  const sy = (y: number) => H - pad.b - (y / yMax) * (H - pad.t - pad.b)
-  const money = (v: number) => (currency === 'INR' ? '₹' : '$') + (v >= 1000 ? `${Math.round(v / 100) / 10}k` : Math.round(v).toString())
-  const qty = (v: number) => (v >= 1000 ? `${Math.round(v / 1000)}k` : `${v}`)
-  const ticks = [0, 0.25, 0.5, 0.75, 1]
-  const hx = hover == null ? null : (hover / 20) * xMax
-  return (
-    <figure className="my-3 rounded-xl border border-white/[0.08] bg-white/[0.015] p-3">
-      {title && <figcaption className="mb-2 text-[12px] font-medium text-white/70">{title}</figcaption>}
-      <svg
-        viewBox={`0 0 ${W} ${H}`}
-        className="w-full"
-        role="img"
-        aria-label={title || 'Chart'}
-        onMouseLeave={() => setHover(null)}
-        onMouseMove={(e) => {
-          const r = (e.currentTarget as SVGSVGElement).getBoundingClientRect()
-          const x = ((e.clientX - r.left) / r.width) * W
-          setHover(Math.max(0, Math.min(20, Math.round(((x - pad.l) / (W - pad.l - pad.r)) * 20))))
-        }}
-      >
-        {ticks.map((t) => (
-          <g key={t}>
-            <line x1={pad.l} x2={W - pad.r} y1={sy(t * yMax)} y2={sy(t * yMax)} stroke="rgba(255,255,255,0.06)" />
-            <text x={pad.l - 6} y={sy(t * yMax) + 3} textAnchor="end" fontSize="9" fill="rgba(255,255,255,0.35)">{money(t * yMax)}</text>
-            <text x={sx(t * xMax)} y={H - 8} textAnchor="middle" fontSize="9" fill="rgba(255,255,255,0.35)">{qty(Math.round(t * xMax))}</text>
-          </g>
-        ))}
-        {series.map((s, i) => (
-          <polyline key={s.name} fill="none" stroke={SERIES_COLORS[i % SERIES_COLORS.length]} strokeWidth="1.8" strokeLinejoin="round" points={s.points.map((p) => `${sx(p[0])},${sy(p[1])}`).join(' ')} />
-        ))}
-        {hx != null && <line x1={sx(hx)} x2={sx(hx)} y1={pad.t} y2={H - pad.b} stroke="rgba(255,255,255,0.18)" strokeDasharray="3 3" />}
-        {hx != null && series.map((s, i) => {
-          const p = s.points.reduce((best, q) => (Math.abs(q[0] - hx) < Math.abs(best[0] - hx) ? q : best), s.points[0])
-          return p && Math.abs(p[0] - hx) <= xMax / 20 ? <circle key={s.name} cx={sx(p[0])} cy={sy(p[1])} r="3" fill={SERIES_COLORS[i % SERIES_COLORS.length]} /> : null
-        })}
-      </svg>
-      <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-white/50">
-        {series.map((s, i) => {
-          const p = hx == null ? null : s.points.find((q) => Math.abs(q[0] - hx) <= xMax / 40)
-          return (
-            <span key={s.name} className="inline-flex items-center gap-1.5">
-              <span className="h-0.5 w-3 rounded-full" style={{ background: SERIES_COLORS[i % SERIES_COLORS.length] }} />
-              {s.name}
-              {p && <span className="font-mono text-white/80">{money(p[1])}</span>}
-            </span>
-          )
-        })}
-        {(x_label || y_label) && <span className="ml-auto text-white/30">{[y_label, x_label].filter(Boolean).join(' by ')}</span>}
-      </div>
-    </figure>
-  )
-}
 
-function EndpointBlock({ endpoint: e }: { endpoint: Endpoint }) {
-  const docs = `/docs/mail/api`
-  return (
-    <div className="my-3 overflow-hidden rounded-xl border border-white/[0.08]">
-      <div className="flex items-center gap-2 border-b border-white/[0.06] bg-white/[0.02] px-3 py-2.5">
-        <MethodBadge method={e.method} />
-        <code className="min-w-0 flex-1 truncate font-mono text-[12.5px] text-white">{e.path}</code>
-        <Link href={docs} className="inline-flex shrink-0 items-center gap-1 text-[11px] text-white/45 hover:text-white">
-          API reference <ArrowRight className="h-3 w-3" />
-        </Link>
-      </div>
-      {e.summary && <p className="border-b border-white/[0.05] px-3 py-2 text-[12.5px] text-white/60">{e.summary}</p>}
-      {e.params.length > 0 && (
-        <div className="divide-y divide-white/[0.05]">
-          {e.params.map((p) => (
-            <div key={p.in + p.name} className="px-3 py-2">
-              <div className="flex flex-wrap items-center gap-1.5">
-                <code className="font-mono text-[12px] text-white">{p.name}</code>
-                {p.type && <span className="font-mono text-[10.5px] text-white/40">{p.type}</span>}
-                <span className="rounded bg-white/[0.05] px-1 font-mono text-[9.5px] text-white/40">{p.in}</span>
-                {p.required && <span className="rounded bg-accent/15 px-1 font-mono text-[9.5px] text-accent-text">required</span>}
-              </div>
-              {p.description && <p className="mt-0.5 text-[12px] leading-5 text-white/50">{p.description}</p>}
-            </div>
-          ))}
-        </div>
-      )}
-      {e.example && (
-        <div className="border-t border-white/[0.06] px-1 pb-1">
-          <CodeBlock code={e.example} language="json" title="Example body" />
-        </div>
-      )}
-      {e.responses.length > 0 && (
-        <div className="flex flex-wrap gap-1.5 border-t border-white/[0.06] px-3 py-2">
-          {e.responses.map((r) => (
-            <span key={r} className={cn('rounded-md px-1.5 py-0.5 font-mono text-[10.5px]', r.startsWith('2') ? 'bg-emerald-400/10 text-emerald-300' : 'bg-white/[0.05] text-white/50')}>
-              {r}
-            </span>
-          ))}
-        </div>
-      )}
-    </div>
-  )
-}
 
 function StatusBlock({ status }: { status: Status[] }) {
   return (
@@ -630,34 +346,6 @@ function StatusBlock({ status }: { status: Status[] }) {
   )
 }
 
-function DnsBlock({ domain, rows }: { domain: string; rows: DnsRow[] }) {
-  const tone = { ok: 'bg-emerald-400/10 text-emerald-300', missing: 'bg-red-400/10 text-red-300', warn: 'bg-amber-400/10 text-amber-200', info: 'bg-white/[0.06] text-white/50' }
-  const word = { ok: 'Found', missing: 'Missing', warn: 'Fix', info: 'Dashboard' }
-  const fixes = rows.filter((r) => r.state === 'missing' || r.state === 'warn').length
-  return (
-    <div className="my-3 overflow-hidden rounded-xl border border-white/[0.08]">
-      <div className="flex items-center gap-2 border-b border-white/[0.06] bg-white/[0.02] px-3 py-2.5">
-        <span className={cn('h-2 w-2 rounded-full', fixes ? 'bg-amber-400' : 'bg-emerald-400')} />
-        <span className="font-mono text-[12.5px] text-white">{domain}</span>
-        <span className="ml-auto text-[11px] text-white/45">{fixes ? `${fixes} to fix` : 'SPF and DMARC look right'}</span>
-      </div>
-      {rows.map((r) => (
-        <div key={r.record + r.name} className="border-b border-white/[0.05] px-3 py-2 last:border-0">
-          <div className="flex items-center gap-2">
-            <span className="w-[66px] shrink-0 font-mono text-[10.5px] text-white/45">{r.record}</span>
-            <code className="min-w-0 flex-1 truncate font-mono text-[12px] text-white/85">{r.name}</code>
-            <span className={cn('inline-flex h-5 shrink-0 items-center rounded-[5px] px-1.5 text-[10.5px] font-medium', tone[r.state])}>{word[r.state]}</span>
-          </div>
-          <p className="mt-1 pl-[74px] font-mono text-[11px] break-all text-white/45">{r.found ? r.found : r.expected}</p>
-          {r.note && <p className="mt-0.5 pl-[74px] text-[11.5px] leading-5 text-white/55">{r.note}</p>}
-        </div>
-      ))}
-      <a href="https://mail.forke.space/domains/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 border-t border-white/[0.06] px-3 py-1.5 text-[11px] text-white/45 hover:text-white">
-        <CircleCheck className="h-3 w-3" /> Looked up live just now · open Domains to check DKIM <ArrowUpRight className="h-3 w-3" />
-      </a>
-    </div>
-  )
-}
 
 /* ----------------------------------------------------------------- the dispatcher */
 
@@ -685,21 +373,13 @@ export function Blocks({
           case 'callout':
             return <Callout key={i} text={b.text} tone={b.tone} cite={cite} />
           case 'code':
-            return b.guide ? <GuideCode key={i} block={b} values={values} prefs={prefs} onPref={onPref} /> : <CodeBlock key={i} code={b.code} language={b.language} title={b.title} values={values} />
+            return <CodeBlock key={i} code={b.code} language={b.language} title={b.title} values={values} />
           case 'table':
             return <TableBlock key={i} columns={b.columns} rows={b.rows} caption={b.caption} cite={cite} />
           case 'steps':
             return <StepsBlock key={i} items={b.items} title={b.title} cite={cite} values={values} />
-          case 'pricing':
-            return <PricingBlock key={i} block={b} prefs={prefs} onPref={onPref} />
-          case 'chart':
-            return <ChartBlock key={i} {...b} />
-          case 'endpoint':
-            return <EndpointBlock key={i} endpoint={b.endpoint} />
           case 'status':
             return <StatusBlock key={i} status={b.status} />
-          case 'dns_check':
-            return <DnsBlock key={i} domain={b.domain} rows={b.dns} />
           case 'pages':
             return <div key={i} className="my-3 space-y-1.5">{b.links.map((l) => <Fragment key={l.source_url}>{pageCard(l)}</Fragment>)}</div>
           default:

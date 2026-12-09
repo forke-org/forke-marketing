@@ -8,7 +8,6 @@ import { publicMarketingPages } from '@/lib/public-marketing-pages'
 export const dynamic = 'force-dynamic'
 
 const SITE = 'https://www.forke.space'
-const MAIL = 'https://mail.forke.space'
 const STATUS = 'https://status.forke.space'
 
 async function readPublic(url: string, type: string) {
@@ -45,23 +44,17 @@ async function getContent() {
     replacement: () => '',
   })
   const pages = publicMarketingPages.filter(({ path }) => path !== '/blogs' && path !== '/changelog')
-  const [corpus, sitePages, mailPage, mailGuide, pricing, statusGuide] = await Promise.all([
+  const [corpus, sitePages, statusGuide] = await Promise.all([
     getPublishedCorpus(),
     Promise.all(pages.map(({ path }) => getPage(local + (path || '/'), SITE + (path || '/'), markdown))),
-    getPage(MAIL + '/', MAIL + '/', markdown),
-    readPublic(MAIL + '/llms.txt', 'text/plain'),
-    readPublic(MAIL + '/api/public/pricing', 'application/json'),
     readPublic(STATUS + '/llms.txt', 'text/plain'),
   ])
   return [
     '# Forke public knowledge corpus',
-    'Published product pages, policies, documentation, articles, and changelog entries. For current Mail prices and limits, use the public pricing data below. For current service availability, fetch https://status.forke.space/status.json.',
+    'Published product pages, policies, documentation, articles, and changelog entries.',
     corpus.trim(),
     '## Public product pages and policies',
     ...sitePages,
-    mailPage,
-    `Source: ${MAIL}/llms.txt\nType: Forke Mail guide\n\n${mailGuide.trim()}`,
-    `Source: ${MAIL}/api/public/pricing\nType: current plan data\n\n\`\`\`json\n${JSON.stringify(JSON.parse(pricing), null, 2)}\n\`\`\``,
     `Source: ${STATUS}/llms.txt\nType: Forke Status guide\n\n${statusGuide.trim()}`,
   ].join('\n\n---\n\n') + '\n'
 }

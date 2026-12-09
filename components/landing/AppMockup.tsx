@@ -270,7 +270,7 @@ function useProgress(on: boolean, ms: number, ease: (k: number) => number = line
 }
 const easeOut = (k: number) => 1 - Math.pow(1 - k, 3)
 
-// ---------------------------------------------------------------- shell (sidebar + top bar), in the Forke Mail style
+// ---------------------------------------------------------------- shell (sidebar + top bar)
 
 const ring = { background: C.surface, boxShadow: `0 0 0 1px ${C.line}` }
 
@@ -396,7 +396,7 @@ function TopBar({ crumb, bell }: { crumb: string; bell: State['bell'] }) {
   )
 }
 
-/** The page title block, as on every Forke Mail page. */
+/** The page title block. */
 function PageHead({ group, title, description, back }: { group?: string; title: string; description?: string; back?: string }) {
   return (
     <header className="mb-4">
