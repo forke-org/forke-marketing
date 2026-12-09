@@ -103,8 +103,37 @@ export function normalizeSource(raw?: string | null): string {
   return canonicalChannel(cleaned) || cleaned
 }
 
+/**
+ * Where a signup came from, using only what arrives with the signup itself (the page's
+ * utm_source and the referring site's domain). No cookie is read, so this works without
+ * analytics consent.
+ */
+export function signupSource(input: { utmSource?: string | null; referrer?: string | null; placement?: string | null }, ownHost: string): string {
+  if (input.utmSource) return normalizeSource(input.utmSource)
+  if (input.referrer) {
+    try {
+      const host = new URL(input.referrer).hostname.replace(/^www\./, '')
+      if (host && host !== ownHost && !host.endsWith(`.${ownHost}`)) {
+        const label = host.split('.').slice(-2, -1)[0] || host
+        return normalizeSource(label)
+      }
+    } catch {}
+  }
+  return normalizeSource(input.placement)
+}
+
+/** Referring site's domain only, never the full URL. */
+export function referrerHost(referrer?: string | null): string | undefined {
+  if (!referrer) return undefined
+  try {
+    return new URL(referrer).hostname.replace(/^www\./, '').slice(0, 120) || undefined
+  } catch {
+    return undefined
+  }
+}
+
 /** Light cleaner for free-text attribution fields (medium/campaign). Keeps it short and printable. */
-function cleanField(raw?: string | null): string | undefined {
+export function cleanField(raw?: string | null): string | undefined {
   if (!raw) return undefined
   const cleaned = raw.toLowerCase().trim().replace(/[^a-z0-9_\- ]/g, '').slice(0, 64)
   return cleaned || undefined
