@@ -10,7 +10,6 @@ export const publicMarketingPages: {
 }[] = [
   { path: '', priority: 1.0, changeFrequency: 'daily' },
   { path: '/whats-forke', priority: 0.9, changeFrequency: 'weekly' },
-  { path: '/forke-mail', priority: 0.9, changeFrequency: 'weekly' },
   { path: '/docs', priority: 0.9, changeFrequency: 'weekly' },
   { path: '/levels', priority: 0.8, changeFrequency: 'weekly' },
   { path: '/blogs', priority: 0.8, changeFrequency: 'daily' },

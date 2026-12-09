@@ -22,7 +22,7 @@ const TOOLS = [
   {
     name: 'search_docs',
     title: 'Search the Forke docs',
-    description: 'Search Forke and Forke Mail documentation: guides, the HTTP API reference, the CLI and the MCP server. Returns page paths to pass to read_page.',
+    description: 'Search Forke documentation. Returns page paths to pass to read_page.',
     inputSchema: { type: 'object', properties: { query: { type: 'string', description: 'What to look for, such as "verify a domain" or "webhook signature"' } }, required: ['query'] },
     annotations: { readOnlyHint: true },
   },
@@ -81,7 +81,7 @@ function handle(req: RpcRequest) {
           protocolVersion: PROTOCOLS.includes(asked) ? asked : PROTOCOLS[0],
           capabilities: { tools: { listChanged: false } },
           serverInfo: { name: 'forke-docs', title: 'Forke Docs', version: '1.0.0' },
-          instructions: 'Read-only search over the Forke and Forke Mail docs. Use search_docs, then read_page. To act on a Forke Mail account, the user should connect https://mail.forke.space/mcp instead.',
+          instructions: 'Read-only search over the Forke docs. Use search_docs, then read_page.',
         },
       }
     }

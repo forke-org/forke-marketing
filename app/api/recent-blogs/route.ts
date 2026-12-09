@@ -12,7 +12,7 @@ import { NextResponse } from 'next/server'
 import { getRecentBlogs } from '@/lib/blog-actions'
 
 export const dynamic = 'force-dynamic'
-const cors = { 'Access-Control-Allow-Origin': 'https://mail.forke.space' }
+const cors = { 'Access-Control-Allow-Origin': 'https://www.forke.space' }
 
 /** The three newest posts, for the navbar's Resources menu. Cached at the edge for five minutes. */
 export async function GET() {

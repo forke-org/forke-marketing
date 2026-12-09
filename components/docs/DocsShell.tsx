@@ -125,7 +125,7 @@ export default function DocsShell({ index, children }: { index: SearchEntry[]; c
             <button onClick={() => setSearch(true)} aria-label="Search" className="flex h-9 w-9 items-center justify-center rounded-lg text-white/60 hover:bg-white/[0.05] md:hidden">
               <Search className="h-4 w-4" />
             </button>
-            <AccountButton mail={tab.id === 'mail' || tab.id === 'api' || tab.id === 'agents'} />
+            <AccountButton />
           </div>
         </div>
         <nav aria-label="Products" className="docs-scroll-x mx-auto hidden h-10 max-w-[1500px] items-end gap-1 overflow-x-auto px-4 sm:px-6 md:flex">
@@ -259,13 +259,13 @@ export default function DocsShell({ index, children }: { index: SearchEntry[]; c
  * waitlist is on (and the visitor hasn't unlocked the site at /checkout) it is Join the waitlist;
  * once the site is open it is Sign in.
  */
-function AccountButton({ mail }: { mail: boolean }) {
+function AccountButton() {
   const { data: session } = useSession()
   const open = useSiteOpen()
   const box = 'flex h-8 shrink-0 items-center gap-1 rounded-lg border px-3 text-[13px] font-medium leading-none transition-colors'
   if (session?.user) {
     return (
-      <a href={mail ? 'https://mail.forke.space/' : `${dashboardUrl()}/dashboard`} className={cn(box, 'border-white/[0.1] bg-white text-black hover:opacity-90')}>
+      <a href={`${dashboardUrl()}/dashboard`} className={cn(box, 'border-white/[0.1] bg-white text-black hover:opacity-90')}>
         Dashboard <ArrowUpRight className="h-3.5 w-3.5" />
       </a>
     )

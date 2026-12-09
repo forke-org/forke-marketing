@@ -75,6 +75,12 @@ const nextConfig: NextConfig = {
     const dashboardUrl = process.env.NEXT_PUBLIC_DASHBOARD_URL || (isProd ? 'https://dashboard.forke.space' : 'http://localhost:3001');
     const adminUrl = process.env.NEXT_PUBLIC_ADMIN_URL || (isProd ? 'https://admin.forke.space' : 'http://localhost:3002');
     return [
+      { source: '/forke-mail', destination: 'https://www.usesenvor.com/', permanent: true },
+      { source: '/docs/forke-mail', destination: 'https://www.usesenvor.com/docs/', permanent: true },
+      { source: '/docs/forke-mail-:slug', destination: 'https://www.usesenvor.com/docs/agents/', permanent: true },
+      { source: '/docs/mail.md', destination: 'https://www.usesenvor.com/docs.md', permanent: true },
+      { source: '/docs/mail/:path*', destination: 'https://www.usesenvor.com/docs/:path*', permanent: true },
+      { source: '/docs/agents/:path*', destination: 'https://www.usesenvor.com/docs/agents/:path*', permanent: true },
       { source: '/docs-demo.md', destination: '/docs.md', permanent: true },
       { source: '/docs-demo/:path*', destination: '/docs/:path*', permanent: true },
       { source: '/docs/:slug/raw', destination: '/docs/raw/:slug', permanent: true },

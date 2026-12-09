@@ -17,7 +17,7 @@ import { ArrowUpRight, ChevronDown, LayoutDashboard, LogIn, UserPlus } from 'luc
 import { Logo, WaitlistButton, cn } from './primitives'
 import { dashboardUrl, useSiteOpen } from './useWaitlisterView'
 import { NAV_MENUS, isExternal, type SiteMenu } from './siteMenus'
-import { BlogBento, BuiltForBento, ForkeMailPromo, SoonBadge, type RecentPost } from './NavBentos'
+import { BlogBento, BuiltForBento, SoonBadge, type RecentPost } from './NavBentos'
 import { ContactBento } from './ContactBento'
 import { MobileMenuButton, MobileNav } from './MobileNav'
 
@@ -392,7 +392,6 @@ export function StickyNav({ always = false }: { always?: boolean }) {
                 <div key={shown} className={cn('grid h-[312px] grid-cols-[300px_minmax(0,1fr)] gap-3 px-2', slide)}>
                   <MenuLinks menu={menu} onPick={close} onHover={setHoverLink} />
                   <div className="min-w-0 py-3 pr-1">
-                    {menu.bento === 'mail' && <ForkeMailPromo active={open === shown} />}
                     {menu.bento === 'builtFor' && <BuiltForBento links={menu.links} focus={hoverLink} />}
                     {menu.bento === 'blogs' && <BlogBento posts={posts} onPick={close} />}
                     {menu.bento === 'contact' && <ContactBento onPick={close} />}

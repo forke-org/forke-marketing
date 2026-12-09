@@ -19,17 +19,17 @@ const OG = { url: '/docs/img/docs-og.jpg', width: 1200, height: 630, alt: 'Forke
 export const metadata: Metadata = {
   title: { default: 'Forke Docs', template: '%s · Forke Docs' },
   description:
-    'Documentation for Forke and Forke Mail. Claim scoped coding tasks, ship pull requests through AI-assisted review and get paid by UPI; send email from any language with the Forke Mail API, MCP server and CLI.',
+    'Documentation for Forke. Claim scoped coding tasks, ship pull requests through AI-assisted review and get paid by UPI.',
   alternates: { canonical: '/docs', types: { 'text/plain': '/docs/llms.txt' } },
   openGraph: {
     ...buildOpenGraph({
       title: 'Forke Docs',
-      description: 'Guides and API reference for Forke, the developer task marketplace, and Forke Mail, the email API for developers and AI agents.',
+      description: 'Guides for Forke, the developer task marketplace.',
       url: 'https://www.forke.space/docs',
     }),
     images: [OG],
   },
-  twitter: { ...buildTwitter({ title: 'Forke Docs', description: 'Guides and API reference for Forke and Forke Mail.' }), images: [OG.url] },
+  twitter: { ...buildTwitter({ title: 'Forke Docs', description: 'Guides for Forke, the developer task marketplace.' }), images: [OG.url] },
 }
 
 export default function DocsLayout({ children }: { children: React.ReactNode }) {

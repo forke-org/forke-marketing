@@ -90,40 +90,6 @@ Forke eliminates traditional freelancing friction: no bidding wars, no hourly tr
 
 Developers climb 25 levels in 5 tiers by earning XP from approved submissions, code quality and consistency. A task only appears in a developer's feed when they pass all three gates: level, skill tier and trust score. Every level, its XP threshold and its unlocks are listed at https://www.forke.space/levels.
 
-### Forke Mail plans
-
-[Compare current plans on Forke Mail](https://mail.forke.space/#pricing). The [Forke Status page](https://status.forke.space/) shows email delivery metrics for the last 24 hours, 30 days, 90 days, and all available history. The default is 30 days.
-
-Forke Mail (https://mail.forke.space) is email for developers and the agents they build with. Send receipts, sign-in codes and newsletters through one email API, with SMTP, templates, workflows, webhooks, a CLI and an MCP server. Developers can connect Claude, ChatGPT or Cursor, and test keys never deliver email. One monthly allowance covers transactional email and broadcasts.
-
-Product page: https://www.forke.space/forke-mail. Forke Mail is in early access; request an invite at https://mail.forke.space/login/?access=1. Transactional email always skips the broadcast queue. AI agents connect through the MCP server (https://mail.forke.space/mcp) or the CLI; sending real email, launching a broadcast or changing billing asks the user first, and agents never see passwords or pay.
-
-Price comparison at list prices (November 2026, cheapest way to send that many emails a month):
-
-| Platform | Free plan | 20k emails | 50k emails | 200k emails | Extra per 1,000 |
-| --- | --- | --- | --- | --- | --- |
-| Forke Mail | 3,000 a month, forever | $7 | $15 | $75 | $0.70 |
-| Resend | 3,000 a month, forever | $20 | $20 | $160 | $0.90 |
-| SendGrid | 60-day trial only | from $19.95 | from $19.95 | Not listed | Not listed |
-| Mailgun | 100 a day | $33 | $35 | $200 | $1.10–1.80 |
-| Postmark | 100 a month | $29.50 | $66 | $246 | $1.20–1.80 |
-
-Sending 50,000 emails a month plus newsletters to 15,000 contacts costs $15 on Forke Mail Team, against $140 on Resend Pro plus Marketing.
-
-| Plan | Price per month | Emails per month | Contacts | Domains | Webhooks | Data kept |
-| --- | --- | --- | --- | --- | --- | --- |
-| Hobby | Free | 3,000 (100 a day) | 1,000 | 3 | 1 | 30 days |
-| Indie | $7 or ₹700 | 20,000 | 5,000 | 5 | 3 | 30 days |
-| Team | $15 or ₹1,500 | 60,000 | 15,000 | 20 | 10 | 60 days |
-| Business | $75 or ₹7,500 | 200,000 | 75,000 | 1,000 | 20 | 90 days |
-| Enterprise | Custom | Custom | Custom | Custom | Custom | Custom |
-
-- Team seats include the owner: Hobby 1, Indie 2, Team 5, Business 100, Enterprise custom. Pending invitations reserve a seat. In Settings → Billing, buy prepaid extras with a slider in blocks of 1,000 for $0.70 (₹70). Monthly add-on caps: Indie 4,000, Team 12,000, Business 40,000. Credits expire at the next UTC monthly reset.
-- Yearly billing: 2 months free. New workspaces get a 14-day Team trial, then move to Hobby unless they subscribe.
-- Dedicated IP add-on for Business: $30 (₹3,000) a month.
-- Payments through Razorpay (card or UPI); India is billed in INR, other countries in USD.
-- Cancel anytime; the plan runs to the end of the paid period. Policies: https://www.forke.space/terms, https://www.forke.space/refund, https://www.forke.space/privacy.
-
 ---
 
 ## 3. Core Technical Documentation
@@ -149,7 +115,6 @@ ${changelogSection}
 - Homepage: https://www.forke.space/
 - What is Forke: https://www.forke.space/whats-forke
 - Levels: https://www.forke.space/levels
-- Forke Mail: https://www.forke.space/forke-mail
 - Engineering Blogs: https://www.forke.space/blogs
 - RSS Feed: https://www.forke.space/feed.xml
 - Sitemap: https://www.forke.space/sitemap.xml

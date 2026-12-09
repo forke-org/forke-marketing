@@ -13,14 +13,14 @@ import { markdownFor } from '@/lib/docs/agents'
 import { LEGACY } from '@/lib/docs/nav'
 
 /**
- * The markdown of a page. Reached as /docs/<page>.md (and /docs/skill.md), or as the page address itself when an
+ * The markdown of a page. Reached as /docs/<page>.md, or as the page address itself when an
  * agent asks for text/markdown: the middleware rewrites those requests here.
  */
 
 export const dynamic = 'force-static'
 
 export function generateStaticParams() {
-  return [...allPaths(), 'skill'].map((p) => ({ slug: p ? p.split('/') : [] }))
+  return allPaths().map((p) => ({ slug: p ? p.split('/') : [] }))
 }
 
 export async function GET(_: Request, { params }: { params: Promise<{ slug?: string[] }> }) {
@@ -33,7 +33,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ slug?: str
       'Content-Type': 'text/markdown; charset=utf-8',
       'Cache-Control': 'public, max-age=300, s-maxage=3600',
       'X-Robots-Tag': 'noindex',
-      Link: `<https://www.forke.space/docs${canonical && canonical !== 'skill' ? '/' + canonical : ''}>; rel="canonical"`,
+      Link: `<https://www.forke.space/docs${canonical ? '/' + canonical : ''}>; rel="canonical"`,
     },
   })
 }

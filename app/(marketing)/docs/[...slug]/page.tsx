@@ -13,7 +13,7 @@ import { notFound, permanentRedirect } from 'next/navigation'
 import { buildOpenGraph, buildTwitter } from '@/lib/utils/og'
 import { allPaths, getPage } from '@/lib/docs/load'
 import { LEGACY } from '@/lib/docs/nav'
-import { ApiView, ArticleView } from '@/components/docs/PageViews'
+import { ArticleView } from '@/components/docs/PageViews'
 
 const OG = { url: '/docs/img/docs-og.jpg', width: 1200, height: 630, alt: 'Forke Docs' }
 
@@ -44,5 +44,5 @@ export default async function DocPage({ params }: Props) {
   if (LEGACY[path]) permanentRedirect(`/docs/${LEGACY[path]}`)
   const page = getPage(path)
   if (!page) notFound()
-  return page.api ? <ApiView page={page} /> : <ArticleView page={page} />
+  return <ArticleView page={page} />
 }

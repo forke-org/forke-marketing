@@ -13,7 +13,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { subscribers, pageVisits } from '@/lib/db/schema'
 import { z } from 'zod'
-import { trackForkeMailEvent } from '@/lib/mail'
+import { trackEmailEvent } from '@/lib/mail'
 import { and, desc, eq, gte } from 'drizzle-orm'
 import { logAudit } from '@/lib/actions/audit-actions'
 import { readAttributionCookie, normalizeSource, readSessionId } from '@/lib/utils/attribution'
@@ -73,8 +73,8 @@ export async function POST(request: NextRequest) {
       actorName: 'system'
     })
 
-    // Forke Mail's "Waitlist welcome" workflow sends the welcome now and a follow-up 3 days later.
-    await trackForkeMailEvent(email, 'subscriber.joined', { source: channel }, ['Forke Subscribers'])
+    // senvor's "Waitlist welcome" workflow sends the welcome now and a follow-up 3 days later.
+    await trackEmailEvent(email, 'subscriber.joined', { source: channel }, ['Forke Subscribers'])
 
     return NextResponse.json({ success: true, message: "You're on the list!" })
   } catch (error) {
