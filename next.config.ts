@@ -117,13 +117,13 @@ const nextConfig: NextConfig = {
       },
       {
         source: '/mail',
-        destination: 'https://mail.forke.space',
-        permanent: false,
+        destination: 'https://www.usesenvor.com/',
+        permanent: true,
       },
       {
         source: '/mail/:path*',
-        destination: 'https://mail.forke.space/:path*',
-        permanent: false,
+        destination: 'https://www.usesenvor.com/',
+        permanent: true,
       },
     ];
   },
